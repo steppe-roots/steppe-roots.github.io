@@ -1,0 +1,3583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Степные корни · Steppe Roots</title>
+  <link rel="icon" href="assets/archive-document.svg" type="image/svg+xml">
+  <meta name="description" content="Семейная история в казахской степи, Семиречье и предгорьях Алтая: древо, архивные находки, рассказы и карты.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 24px;
+    }
+    .container { width: 100%; max-width: 1840px; margin: 0 auto; min-width: 0; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 13px;
+      text-align: center;
+      min-width: 88px;
+    }
+    .stat .val { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+    .stat .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Historical context: links inside research texts and the article page */
+    a.hist-link { color: #fbbf24; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+    a.hist-link:hover { text-decoration-style: solid; }
+    .hist-card { border-left: 3px solid #fbbf24; }
+    .hist-list { margin: 8px 0 0; padding-left: 18px; font-size: 0.87rem; }
+    .hist-list li { margin-bottom: 6px; }
+    .hist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .hist-tile { display: flex; flex-direction: column; width: 100%; text-align: left; font: inherit; color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+    .hist-tile:hover { border-color: #fbbf24; }
+    .hist-tile p { margin: 6px 0 0; font-size: 0.83rem; color: #cbd5e1; font-weight: 400; }
+    .hist-article { max-width: 860px; font-size: 1rem; line-height: 1.6; }
+    .card.hist-article h3 { margin-top: 26px; }
+    .hist-article p, .hist-article ul { font-size: 0.97rem !important; }
+    .hist-article a { color: var(--accent); overflow-wrap: anywhere; }
+    .hist-ref { font-size: 0.72em; line-height: 0; }
+    .hist-ref a { text-decoration: none; }
+    .hist-sources { font-size: 0.86rem; padding-left: 26px; }
+    .hist-sources li { margin-bottom: 7px; }
+    .hist-sources li.hit { background: rgba(251, 191, 36, 0.18); border-radius: 4px; }
+
+    /* Resource cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .links li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.88rem; }
+    .links a { color: var(--text); text-decoration: none; font-weight: 500; }
+    .links a:hover { color: var(--accent); text-decoration: underline; }
+    .links .meta { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      background: var(--surface);
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    input[type="search"], input[type="text"], select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    input[type="search"] { flex: 1 1 220px; }
+    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Findings Table */
+    .findings-note {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin: 0 0 10px 2px;
+      line-height: 1.45;
+    }
+    .findings-sort-mobile { display: none; }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); color: #cbd5e1; font-weight: 600; cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { color: var(--accent); }
+    th[data-sort="value"] { color: var(--accent); }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); }
+
+    #tab-findings table { width: 100%; table-layout: fixed; }
+    #tab-findings col.col-status { width: 7.5%; }
+    #tab-findings col.col-title  { width: 20.5%; }
+    #tab-findings col.col-value  { width: 22%; }
+    #tab-findings col.col-target { width: 8.5%; }
+    #tab-findings col.col-source { width: 14%; }
+    #tab-findings col.col-prob   { width: 7.5%; }
+    #tab-findings col.col-date   { width: 6.5%; }
+    #tab-findings col.col-action { width: 13.5%; }
+    #tab-findings th { white-space: normal; line-height: 1.25; vertical-align: bottom; }
+    #tab-findings td { overflow-wrap: anywhere; word-break: break-word; line-height: 1.42; }
+    #tab-findings .cell-label { display: none; }
+    #tab-findings .res-link { white-space: normal; line-height: 1.25; text-align: left; }
+    #tab-findings .badge { white-space: normal; text-align: center; line-height: 1.25; }
+    #tab-findings .prob-wrap { min-width: 0; gap: 6px; }
+    #tab-findings .prob-num { width: auto; min-width: 32px; }
+    #tab-findings .prob-why { font-size: 0.72rem; color: var(--muted); margin-top: 4px; line-height: 1.28; }
+    #tab-findings .find-target-cell .code { display: inline-block; max-width: 100%; line-height: 1.45; }
+    #tab-findings .find-date-cell { color: var(--muted); white-space: nowrap; font-size: 0.79rem; font-variant-numeric: tabular-nums; padding-left: 6px; padding-right: 6px; }
+    .find-value-cell {
+      color: #f1f5f9;
+      background: rgba(56, 189, 248, 0.035);
+      border-left: 2px solid rgba(56, 189, 248, 0.25);
+    }
+    tr:hover td.find-value-cell { background: rgba(56, 189, 248, 0.08); }
+
+    @media (max-width: 1440px) {
+      #tab-findings th, #tab-findings td { padding: 8px 9px; font-size: 0.82rem; }
+      #tab-findings .find-date-cell { padding-left: 6px; padding-right: 6px; font-size: 0.78rem; }
+      #tab-findings col.col-status { width: 8%; }
+      #tab-findings col.col-title  { width: 19.5%; }
+      #tab-findings col.col-value  { width: 20.5%; }
+      #tab-findings col.col-target { width: 8.5%; }
+      #tab-findings col.col-source { width: 13.5%; }
+      #tab-findings col.col-prob   { width: 8.5%; }
+      #tab-findings col.col-date   { width: 8%; }
+      #tab-findings col.col-action { width: 13.5%; }
+    }
+
+    @media (max-width: 1080px) {
+      #tab-findings .findings-sort-mobile { display: inline-block; }
+      #tab-findings .table-wrap { border: none; background: transparent; overflow-x: visible; }
+      #tab-findings table, #tab-findings thead, #tab-findings tbody { display: block; width: 100%; }
+      #tab-findings thead, #tab-findings colgroup { display: none; }
+      #tab-findings tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px 12px;
+        align-items: start;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 13px 14px;
+        margin-bottom: 12px;
+        min-width: 0;
+        max-width: 100%;
+      }
+      #tab-findings tbody tr:hover td { background: transparent; }
+      #tab-findings td {
+        display: block;
+        border-bottom: none;
+        padding: 0;
+        grid-column: 1 / -1;
+        font-size: 0.88rem;
+        min-width: 0;
+      }
+      #tab-findings td.find-status-cell { grid-column: 1; grid-row: 1; align-self: center; }
+      #tab-findings td.find-date-cell { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; padding: 0; font-size: 0.82rem; }
+      #tab-findings td.find-value-cell {
+        background: rgba(56, 189, 248, 0.06);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-left: 3px solid var(--accent);
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+      #tab-findings tr:hover td.find-value-cell { background: rgba(56, 189, 248, 0.08); }
+      #tab-findings td.find-action-cell {
+        border-top: 1px dashed var(--border);
+        padding-top: 9px;
+      }
+      #tab-findings .prob-wrap { max-width: 240px; }
+      #tab-findings .cell-label {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      #tab-findings td.find-value-cell .cell-label { color: var(--accent); }
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 12px 10px; }
+      h1 { font-size: 1.28rem; }
+      header { gap: 10px; align-items: stretch; }
+      #lang-select { margin-left: 0 !important; margin-right: 0 !important; align-self: flex-start !important; max-width: 100%; }
+      .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .stat { min-width: 0; padding: 7px 8px; }
+      .tab-btn { padding: 7px 11px; font-size: 0.82rem; max-width: 100%; white-space: normal; text-align: left; }
+      .controls { padding: 10px; gap: 8px; }
+      input[type="search"], select { min-width: 0; max-width: 100%; }
+      input[type="search"], #tab-findings .findings-sort-mobile { flex: 1 1 100%; width: 100%; }
+      .count-note { margin-left: 0; width: 100%; }
+      .grid, .hist-grid, .photo-gallery { grid-template-columns: 1fr; }
+      #osm-map, #mig-map { height: 340px; }
+      .tree-panel.chart { height: 62vh; min-height: 320px; }
+    }
+
+    @media (min-width: 1500px) {
+      .tree-layout { grid-template-columns: 1fr 420px; }
+    }
+    .res-links { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .res-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .res-link:hover { background: rgba(56, 189, 248, 0.2); text-decoration: underline; }
+    .res-link.local { color: #cbd5e1; background: var(--surface-2); border-color: var(--border); }
+    .res-link.local:hover { color: var(--accent); border-color: var(--accent); }
+    .target-link {
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline dotted;
+    }
+    .target-link:hover { color: #7dd3fc; text-decoration: underline; }
+a.person-link { text-underline-offset: 2px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .b-applied { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .b-archival { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .b-rose { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
+
+    .prob-wrap { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+    .prob-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .prob-fill { height: 100%; border-radius: 999px; }
+    .prob-num { font-weight: 700; font-variant-numeric: tabular-nums; width: 38px; text-align: right; }
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.77rem;
+      background: var(--bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #7dd3fc;
+    }
+    .count-note { color: var(--muted); font-size: 0.82rem; margin-left: auto; }
+
+    /* Tree View */
+    .tree-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1000px) {
+      .tree-layout { grid-template-columns: 1fr; }
+    }
+    .tree-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      max-height: 75vh;
+      overflow: auto;
+    }
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      position: sticky;
+      top: 16px;
+    }
+    .tree-ul { list-style: none; margin: 0; padding-left: 20px; border-left: 1px dashed var(--border); }
+    .tree-ul.root-ul { padding-left: 0; border-left: none; }
+    .tree-li { margin: 6px 0; }
+    .node-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.86rem;
+      flex-wrap: wrap;
+    }
+    .node-row:hover { border-color: var(--accent); }
+    .node-row.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .node-row.dimmed { opacity: 0.35; }
+    .toggle-btn {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      border-radius: 5px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .conf-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .c-high { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .c-med { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .c-low { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .spouse-tag { color: var(--muted); font-size: 0.8rem; }
+    .dates-tag { color: var(--muted); font-size: 0.78rem; }
+
+    /* Tree chart (default view of the Tree tab) */
+    .tree-panel { color-scheme: dark; }
+    .tree-panel.chart { padding: 0; height: 75vh; min-height: 420px; cursor: grab; overscroll-behavior: contain; }
+    .tree-panel.chart.dragging { cursor: grabbing; user-select: none; }
+    .chart-sizer { position: relative; overflow: hidden; min-width: 100%; min-height: 100%; }
+    .chart-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    .chart-canvas svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+    .chart-canvas path { fill: none; stroke-width: 2; opacity: 0.75; }
+    .chart-canvas path.c-high { stroke: #22c55e; }
+    .chart-canvas path.c-med { stroke: #f59e0b; }
+    .chart-canvas path.c-low { stroke: #ef4444; }
+    .chart-canvas path.step { stroke-dasharray: 5 5; }
+    .tcard {
+      position: absolute;
+      box-sizing: border-box;
+      width: 210px;
+      height: 60px;
+      padding: 5px 8px 5px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 16px;
+    }
+    .tcard.k-high { border-left-color: #22c55e; }
+    .tcard.k-med { border-left-color: #f59e0b; }
+    .tcard.k-low { border-left-color: #ef4444; }
+    .tcard.spouse { background: var(--surface); }
+    .tcard:hover, .tcard:focus-visible { outline: 1px solid var(--accent); }
+    .tcard.selected { outline: 2px solid var(--accent); }
+    .tcard.dimmed { opacity: 0.3; }
+    .tcard div { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+    .tcard div > :first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .tcard .meta { color: var(--muted); font-size: 11px; }
+    .chart-toggle {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      font-size: 11px;
+      line-height: 1;
+      border-radius: 11px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    #chart-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    #zoom-val { min-width: 44px; }
+
+    .insp-field { margin-bottom: 10px; font-size: 0.85rem; }
+    .insp-label { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
+    .note-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.8rem;
+      max-height: 120px;
+      overflow: auto;
+      white-space: pre-wrap;
+      margin-top: 4px;
+    }
+    .insp-docs-list {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .insp-doc-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 9px;
+      font-size: 0.79rem;
+      line-height: 1.38;
+    }
+    .insp-doc-card:hover { border-color: rgba(56, 189, 248, 0.45); }
+    .insp-doc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .insp-doc-title { font-weight: 700; color: var(--text); }
+    .insp-doc-desc { color: #cbd5e1; margin-bottom: 5px; }
+    .insp-doc-meta { color: var(--muted); font-size: 0.73rem; margin-bottom: 5px; }
+    .insp-doc-links { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .insp-doc-btn {
+      font-size: 0.73rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .insp-doc-btn:hover { background: rgba(56, 189, 248, 0.18); }
+    #osm-map {
+      width: 100%;
+      height: 540px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      margin-bottom: 14px;
+      z-index: 1;
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .map-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .prec-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+    .prec-exact, .prec-db { background: rgba(34, 197, 94, 0.14); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+    .prec-district { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .story-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .story-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.83rem; }
+    .story-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.81rem; cursor: pointer; margin: 3px 4px 3px 0; text-decoration: none; }
+    .story-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .story-thumb { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); margin-top: 6px; }
+    .photo-clickable { cursor: zoom-in; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
+    .photo-clickable:hover { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25); transform: translateY(-1px); }
+    .photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .photo-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .photo-card-thumb { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: #090e1a; }
+    .photo-modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(4px); z-index: 9999; display: none; overflow-y: auto; padding: 18px; }
+    .photo-modal-backdrop.open { display: block; }
+    .photo-modal { max-width: 1200px; margin: 10px auto 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: 0 24px 64px rgba(0,0,0,0.65); }
+    .photo-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .photo-modal-grid { display: grid; grid-template-columns: minmax(300px, 1.05fr) 1.35fr; gap: 18px; align-items: start; }
+    .photo-modal-img { width: 100%; max-height: 620px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); background: #070b14; }
+    .detail-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; font-size: 0.84rem; }
+    #mig-map { width: 100%; height: 500px; border-radius: 12px; border: 1px solid var(--border); background: #0b1220; margin-bottom: 14px; z-index: 1; }
+    .mig-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .mig-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.81rem; cursor: pointer; }
+    .mig-chip:hover { border-color: var(--accent); }
+    .mig-chip.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); font-weight: 700; }
+    .mig-step-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; color: #0b1220; font-weight: 800; font-size: 0.76rem; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.45); }
+    @media (max-width: 880px) { .photo-modal-grid { grid-template-columns: 1fr; } }
+    footer { margin-top: 24px; color: var(--muted); font-size: 0.8rem; text-align: center; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Степные корни · Steppe Roots</h1>
+      <div class="subtitle">Family tree with confidence estimates, dossiers, stories and findings</div>
+    </div>
+    <select id="lang-select" style="margin-left:auto;margin-right:16px;align-self:center" title="Interface language" aria-label="Interface language">
+      <option value="">Browser language</option>
+      <option value="ru">Русский</option>
+      <option value="en">English</option>
+    </select>
+    <div class="stats">
+      <div class="stat"><div class="val" id="stat-persons">231</div><div class="lbl">Persons</div></div>
+      <div class="stat"><div class="val" id="stat-families">80</div><div class="lbl">Families</div></div>
+      <div class="stat"><div class="val" id="stat-flagged">0</div><div class="lbl">Low Conf (&lt;60%)</div></div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tree">Tree View &amp; Confidence</button>
+    <button class="tab-btn" data-tab="investigations">Person Investigations &amp; Artifacts</button>
+    <button class="tab-btn" data-tab="stories" id="tab-btn-stories"></button>
+    <button class="tab-btn" data-tab="history" id="tab-btn-history"></button>
+    <button class="tab-btn" data-tab="migrations">Families migration history</button>
+    <button class="tab-btn" data-tab="photos" id="tab-btn-photos"></button>
+    <button class="tab-btn" data-tab="findings">Findings &amp; Matches</button>
+    <button class="tab-btn" data-tab="map">Events Map (OSM)</button>
+    <button class="tab-btn" data-tab="resources">О проекте · About</button>
+  </div>
+
+  <!-- TAB 1: TREE VIEW -->
+  <section id="tab-tree" class="tab-panel active">
+    <div class="controls">
+      <select id="root-select" title="Select root person">
+        <option value="I0147">I0147 — Блощицын Иван (1750, через I0150 → I0215 Григорий Матвеевич)</option>
+        <option value="I0215">I0215 — Блощицын Григорий Матвеевич (~1851, активный отец F0010)</option>
+        <option value="I0023">I0023 — Блощицын Григорий Яковлевич (боковая локтевская ветвь F0083)</option>
+        <option value="I0241">I0241 — Гречушников Данила Павлович (польский посельщик, ум. до ~1767)</option>
+        <option value="I0212">I0212 — Гречушников Арефий Спиридонович (~1712, Верх-Уба, отчим I0210)</option>
+        <option value="I0025">I0025 — Гречушников Клим Иовович (~1864)</option>
+        <option value="I0026">I0026 — Сопилкин Герасим</option>
+        <option value="I0034">I0034 — Мешков Трофим</option>
+        <option value="I0052">I0052 — Денягин Андрей</option>
+        <option value="I0037">I0037 — Кривосилов Абрам</option>
+        <option value="I0191">I0191 — Беспалов (F0046)</option>
+        <option value="I0183">I0183 — Шамчинский Филипп</option>
+        <option value="I0175">I0175 — Громов Никита</option>
+        <option value="I0188">I0188 — Ноздрин Матвей</option>
+      </select>
+      <input type="search" id="tree-search" placeholder="Find person / ID, Enter = go to next...">
+      <div class="btn-group" id="tree-view">
+        <button class="active" data-view="chart">Tree</button>
+        <button data-view="list">List</button>
+      </div>
+      <div class="btn-group" id="tree-mode">
+        <button class="active" data-mode="desc">Descendants</button>
+        <button data-mode="anc">Ancestors</button>
+      </div>
+      <div class="btn-group" id="conf-filter">
+        <button class="active" data-maxconf="100">All</button>
+        <button data-maxconf="84">Uncertain (&lt;85%)</button>
+        <button data-maxconf="59">Low (&lt;60%)</button>
+      </div>
+      <button id="btn-expand-all">Expand All</button>
+      <button id="btn-collapse-all">Collapse</button>
+      <div id="chart-tools">
+        <button id="btn-orient" title="Switch between horizontal and vertical layout"></button>
+        <div class="btn-group">
+          <button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+          <button id="zoom-val" title="Reset to 100%">100%</button>
+          <button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="zoom-fit" title="Show the whole tree">Fit</button>
+        </div>
+        <span class="count-note" title="A line takes the lower confidence of the two people it joins">Drag to move, Ctrl/⌘ + scroll to zoom. Line colour = confidence, dashed = stepchild</span>
+      </div>
+    </div>
+
+    <div class="tree-layout">
+      <div class="tree-panel" id="tree-container"></div>
+
+      <aside class="inspector" id="inspector">
+        <h3 style="margin:0 0 10px;color:var(--accent);font-size:1rem">Person Inspector &amp; Confidence</h3>
+        <div id="insp-empty" style="color:var(--muted);font-size:0.86rem">
+          Click any person in the tree to see their details, notes and how certain the record is.
+        </div>
+        <div id="insp-body" style="display:none">
+          <div class="insp-field">
+            <div class="insp-label">Person</div>
+            <div style="font-weight:700;font-size:1rem" id="insp-name"></div>
+            <div style="color:var(--muted);font-size:0.8rem" id="insp-id-meta"></div>
+          </div>
+          <div class="insp-field" id="insp-alt-wrap" style="display:none">
+            <div class="insp-label">Alternate Names</div>
+            <div id="insp-alt"></div>
+          </div>
+          <div class="insp-field">
+            <div class="insp-label">Birth / Death</div>
+            <div id="insp-dates"></div>
+          </div>
+          <div class="insp-field" id="insp-notes-wrap" style="display:none">
+            <div class="insp-label">Notes</div>
+            <div class="note-box" id="insp-notes"></div>
+          </div>
+          <div class="insp-field" id="insp-docs-wrap" style="display:none">
+            <div class="insp-label">Documents<span id="insp-docs-count"></span></div>
+            <div class="insp-docs-list" id="insp-docs"></div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:12px 0">
+
+          <div class="insp-field">
+            <div class="insp-label">Confidence</div>
+            <span id="insp-conf-val"></span>
+            <div id="insp-why-summary" class="note-box" style="margin-top:8px;max-height:none;font-size:0.79rem;line-height:1.35"></div>
+          </div>
+
+          <div class="btn-group" style="margin-bottom:10px">
+            <button type="button" id="btn-reroot" title="Rebuild the tree starting from this person">Tree from this person</button>
+            <button type="button" id="btn-open-inv" style="display:none;border-color:var(--accent);color:var(--accent)">Open Investigation</button>
+            <button type="button" id="btn-open-story" style="display:none;border-color:var(--green);color:var(--green)">Full Story &amp; Geo Path</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: PERSON INVESTIGATIONS & ARTIFACTS -->
+  <section id="tab-investigations" class="tab-panel">
+    <div class="controls">
+      <select id="inv-select"></select>
+      <span class="count-note">Artifacts in <span class="code">artifacts/</span> · Dossiers in <span class="code">investigations/</span></span>
+    </div>
+    <div id="inv-content"></div>
+  </section>
+
+  <!-- TAB 3: FINDINGS -->
+  <section id="tab-findings" class="tab-panel">
+    <div class="controls">
+      <input type="search" id="search" placeholder="Search person, ID (e.g. I0053), surname, value, or source...">
+      <div class="btn-group" id="status-filters">
+        <button class="active" data-status="all">All</button>
+        <button data-status="applied">Applied to Tree</button>
+        <button data-status="archival">Archival Lead</button>
+      </div>
+      <div class="btn-group" id="prob-filters">
+        <button class="active" data-minprob="0">Any %</button>
+        <button data-minprob="90">&ge; 90%</button>
+        <button data-minprob="60">&ge; 60%</button>
+      </div>
+      <select id="findings-sort" class="findings-sort-mobile" aria-label="Sort findings">
+        <option value="prob:-1">Sort: Probability (high first)</option>
+        <option value="date:-1">Sort: Date (newest first)</option>
+        <option value="status:1">Sort: Status</option>
+        <option value="title:1">Sort: Finding (A–Z)</option>
+        <option value="value:1">Sort: Value (A–Z)</option>
+      </select>
+      <span class="count-note" id="row-count"></span>
+    </div>
+
+    <div class="findings-note">The Value &amp; What It Establishes column explains why each finding matters for the tree, what it proves or rules out, and which next records it unlocks. Hover over or click any person ID in Tree Target to see their name or open their dossier.</div>
+
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col class="col-status">
+          <col class="col-title">
+          <col class="col-value">
+          <col class="col-target">
+          <col class="col-source">
+          <col class="col-prob">
+          <col class="col-date">
+          <col class="col-action">
+        </colgroup>
+        <thead>
+          <tr>
+            <th data-sort="status">Status</th>
+            <th data-sort="title">Finding / Match</th>
+            <th data-sort="value">Value &amp; What It Establishes</th>
+            <th data-sort="target">Tree Target</th>
+            <th data-sort="source">Source(s)</th>
+            <th data-sort="prob">Probability &#9662;</th>
+            <th data-sort="date">Date Found</th>
+            <th data-sort="action">Action / Next Step</th>
+          </tr>
+        </thead>
+        <tbody id="findings-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: PROJECT RESOURCES -->
+  <section id="tab-resources" class="tab-panel">
+    <div class="res-grid">
+      <div class="res-card">
+        <h3>О проекте</h3>
+        <p>«Степные корни» — некоммерческое исследование истории нескольких семей, которые переселялись в казахскую степь, Семиречье и предгорья Алтая: Блощицыных, Гречушниковых, Беспаловых, Сопилкиных и родственных им родов.</p>
+        <p>Процент уверенности — это оценка автора, а не доказательство. Гипотезы и семейные воспоминания отмечены как таковые.</p>
+        <p>О живых людях и о тех, чей статус неизвестен, на сайте ничего нет. Поэтому в древе и рассказах есть пропуски.</p>
+      </div>
+      <div class="res-card">
+        <h3>About</h3>
+        <p>Steppe Roots is a non-commercial study of several families who moved to the Kazakh steppe, Semirechye and the Altai foothills. Research texts are in Russian.</p>
+        <p>Confidence percentages are the author's estimates, not proof. Hypotheses and family memories are marked as such.</p>
+        <p>Living people, and people whose status is unknown, are left out, so the tree and stories have gaps.</p>
+      </div>
+      <div class="res-card">
+        <h3>Контакты / Contact</h3>
+        <p>Нашли ошибку, узнали родственника или хотите, чтобы сведения убрали? Напишите:<br>Found a mistake, recognised a relative, or want something removed? Write to:</p>
+        <p><a href="mailto:bloshchitsyn@gmail.com" style="color:var(--accent)">bloshchitsyn@gmail.com</a></p>
+      </div>
+      <div class="res-card">
+        <h3>Архивы / Archives</h3>
+        <ul class="res-list">
+          <li><a href="https://yandex.ru/archive" rel="noopener" style="color:var(--accent)">Яндекс.Архив</a></li>
+          <li><a href="https://gwar.mil.ru" rel="noopener" style="color:var(--accent)">Памяти героев Великой войны</a></li>
+          <li><a href="https://pamyat-naroda.ru" rel="noopener" style="color:var(--accent)">Память народа</a></li>
+          <li><a href="https://ru.openlist.wiki" rel="noopener" style="color:var(--accent)">Открытый список</a></li>
+          <li><a href="https://e-memory.kz" rel="noopener" style="color:var(--accent)">e-memory.kz</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: OPENSTREETMAP EVENTS & PLACES -->
+  <section id="tab-map" class="tab-panel">
+    <div class="controls">
+      <input type="search" id="map-search" placeholder="Search place, person, surname, or ID (e.g. Донское, I0022)...">
+      <select id="map-branch">
+        <option value="all">All Lines / Branches</option>
+        <option value="bloshchitsyn">Блощицын / Глинка / Яшин</option>
+        <option value="grechushnikov">Гречушников</option>
+        <option value="bespalov">Беспалов / Денягин</option>
+        <option value="sopilkin">Сопилкин / Мешков / Фролов</option>
+        <option value="shamchinsky">Шамчинский / Громов / Ноздрин</option>
+        <option value="historical">Исторические очаги (архивы)</option>
+      </select>
+      <select id="map-etype">
+        <option value="all">All Events</option>
+        <option value="Birth">Birth only</option>
+        <option value="Death">Death only</option>
+        <option value="Residence">Residence only</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:var(--text);cursor:pointer">
+        <input type="checkbox" id="map-paths" checked> Migration paths (parent → child)
+      </label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:var(--text);cursor:pointer">
+        <input type="checkbox" id="map-hist" checked> Historical archive places
+      </label>
+      <span class="count-note" id="map-count"></span>
+    </div>
+
+    <div class="map-legend">
+      <span><span class="map-dot" style="background:#38bdf8"></span>Блощицын / Глинка</span>
+      <span><span class="map-dot" style="background:#a855f7"></span>Гречушников</span>
+      <span><span class="map-dot" style="background:#22c55e"></span>Беспалов / Денягин</span>
+      <span><span class="map-dot" style="background:#f59e0b"></span>Сопилкин / Мешков</span>
+      <span><span class="map-dot" style="background:#f43f5e"></span>Шамчинский / Громов / Ноздрин</span>
+      <span><span class="map-dot" style="background:#eab308;border:2px solid #fff"></span>Исторический очаг из архивов (без события в БД)</span>
+      <span style="margin-left:auto">Map tiles &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" style="color:var(--accent)">OpenStreetMap</a></span>
+    </div>
+
+    <div id="osm-map"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Place / Historical Site</th>
+            <th>Coordinates &amp; Precision</th>
+            <th>People &amp; Events at Place</th>
+            <th>OpenStreetMap</th>
+          </tr>
+        </thead>
+        <tbody id="map-places-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 6: PERSON STORIES & GEO JOURNEYS  -->
+  <section id="tab-stories" class="tab-panel">
+    <div class="controls">
+      <input type="search" id="story-search" placeholder="Search person, ID, place, archive, or fact (e.g. I0022, Суусамыр, Блощицын)...">
+      <select id="story-branch">
+        <option value="all">All Lines / Branches</option>
+        <option value="bloshchitsyn">Блощицын / Глинка / Яшин</option>
+        <option value="grechushnikov">Гречушников</option>
+        <option value="bespalov">Беспалов / Денягин</option>
+        <option value="sopilkin">Сопилкин / Мешков / Фролов</option>
+        <option value="shamchinsky">Шамчинский / Громов / Ноздрин</option>
+        <option value="other">Other / Connected</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:var(--text);cursor:pointer">
+        <input type="checkbox" id="story-only-km"> With geo routes (&gt;0 km)
+      </label>
+      <button type="button" id="story-prev">← Prev</button>
+      <select id="story-select" style="min-width:290px;max-width:440px"></select>
+      <button type="button" id="story-next">Next →</button>
+      <span class="count-note" id="story-count"></span>
+    </div>
+    <div id="story-content"></div>
+  </section>
+
+  <!-- TAB 7: PHOTO STORIES & ARCHIVAL DOCUMENTS -->
+  <section id="tab-photos" class="tab-panel">
+    <div class="controls">
+      <input type="search" id="photo-search" placeholder="Search photo, person, place, detail, or era (e.g. Суусамыр, ПАЗ-652, фуражка, Береке)...">
+      <select id="photo-filter">
+        <option value="all">All Artifacts (Photos &amp; Documents)</option>
+        <option value="photos">Family Photos Only</option>
+        <option value="documents">Archival Documents &amp; Loss Records</option>
+        <option value="gwar">WWI Loss Cards (gwar.mil.ru)</option>
+        <option value="wwii">WWII Documents (TsAMO / OBD / Podvig)</option>
+        <option value="pre1935">Pre-1935 (Empire / 1929)</option>
+        <option value="war1950">1940s–1961 (WWII / Postwar)</option>
+        <option value="late1960s">Late 1960s–1980s</option>
+        <option value="colorized">With Restored / Colorized Version</option>
+      </select>
+      <span class="count-note" id="photo-count"></span>
+    </div>
+    <div id="photo-gallery" class="photo-gallery"></div>
+  </section>
+
+  <!-- HISTORICAL CONTEXT: articles from history/*.md -->
+  <section id="tab-history" class="tab-panel">
+    <div class="controls">
+      <button type="button" id="hist-back" style="display:none"></button>
+      <select id="hist-select" title="Choose an article" style="min-width:290px;max-width:520px"></select>
+      <input type="search" id="hist-search" placeholder="Search articles: event, place, person...">
+      <span class="count-note" id="hist-count"></span>
+    </div>
+    <div id="hist-content"></div>
+  </section>
+
+  <!-- TAB 8: FAMILIES MIGRATION HISTORY -->
+  <section id="tab-migrations" class="tab-panel">
+    <div class="controls">
+      <select id="mig-side">
+        <option value="all">All Family Lines (9)</option>
+        <option value="paternal">Paternal Line (Блощицыны / Гречушниковы / Кривосиловы)</option>
+        <option value="maternal">Maternal Line (Беспаловы / Сопилкины / Денягины / Мешковы)</option>
+        <option value="spouse">Spouse Line (Шамчинские / Громовы / Ноздрины)</option>
+      </select>
+      <select id="mig-select" style="min-width:260px"></select>
+      <select id="mig-mode">
+        <option value="selected">Show Selected Family Route on Map</option>
+        <option value="all">Show All Filtered Family Routes Together</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:var(--text);cursor:pointer">
+        <input type="checkbox" id="mig-early" checked> Include early surname-origin hearths
+      </label>
+      <span class="count-note" id="mig-count"></span>
+    </div>
+
+    <div id="mig-chips" class="mig-chips"></div>
+
+    <div class="map-legend">
+      <span><span style="display:inline-block;width:20px;border-top:3px solid #38bdf8;vertical-align:middle;margin-right:5px"></span>Документированный / семейный маршрут</span>
+      <span><span style="display:inline-block;width:20px;border-top:3px dashed #f59e0b;vertical-align:middle;margin-right:5px"></span>Историко-ономастический очаг / гипотетическая связь</span>
+      <span style="margin-left:auto">Numbered markers follow chronological stages (1 → N)</span>
+    </div>
+
+    <div id="mig-map"></div>
+    <div id="mig-detail"></div>
+  </section>
+
+  <footer>
+    Data loaded from <span class="code">tree_data.js</span>, <span class="code">investigations_data.js</span>, <span class="code">stories_data.js</span>, <span class="code">history_data.js</span>, and <span class="code">families_migration_data.js</span>. Research texts are shown in the language they were written in.
+  <br>Contact: <a href="mailto:bloshchitsyn@gmail.com" style="color:var(--accent)">bloshchitsyn@gmail.com</a>
+  </footer>
+</div>
+
+<div id="photo-modal" class="photo-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
+  <div class="photo-modal" onclick="event.stopPropagation()">
+    <div id="photo-modal-body"></div>
+  </div>
+</div>
+
+<script src="tree_data.js"></script>
+<script src="investigations_data.js"></script>
+<script src="stories_data.js"></script>
+<script src="families_migration_data.js"></script>
+<script src="history_data.js"></script>
+<script src="findings_data.js"></script>
+<script src="source_links.js"></script>
+<script src="i18n.js"></script>
+<script>
+collectStaticLabels(); // before anything is rendered into the page
+
+// ---- Tabs ----
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+// ---- Confidence (read-only: the values come from the database) ----
+function getConf(id) {
+  return TREE_PERSONS[id] ? TREE_PERSONS[id].confidence : 75;
+}
+function getReason(id) {
+  return TREE_PERSONS[id] ? TREE_PERSONS[id].confidenceReason : "";
+}
+
+function confClass(c) {
+  if (c >= 85) return "c-high";
+  if (c >= 60) return "c-med";
+  return "c-low";
+}
+
+function updateStats() {
+  const allIds = Object.keys(TREE_PERSONS);
+  const lowCount = allIds.filter(id => getConf(id) < 60).length;
+  document.getElementById("stat-persons").textContent = allIds.length;
+  document.getElementById("stat-families").textContent = Object.keys(TREE_FAMILIES).length;
+  document.getElementById("stat-flagged").textContent = lowCount;
+}
+
+// ---- Tree View Rendering ----
+let treeMode = "desc"; // "desc" | "anc"
+let maxConfFilter = 100;
+let selectedId = null;
+const collapsed = new Set();
+
+// Populate root-select with any other persons too
+const rootSelect = document.getElementById("root-select");
+const allSorted = Object.values(TREE_PERSONS).sort((a, b) => a.id.localeCompare(b.id));
+const optGroup = document.createElement("optgroup");
+allSorted.forEach(p => {
+  const o = document.createElement("option");
+  o.value = p.id;
+  optGroup.appendChild(o);
+});
+function labelRootOptions() {
+  optGroup.label = tr("All Persons");
+  allSorted.forEach((p, i) => {
+    optGroup.children[i].textContent = `${p.id} — ${p.name}${p.birth ? " (" + trDate(p.birth) + ")" : ""}`;
+  });
+}
+rootSelect.appendChild(optGroup);
+
+function getSpouses(pid) {
+  const p = TREE_PERSONS[pid];
+  if (!p) return [];
+  const res = [];
+  p.fams.forEach(fid => {
+    const f = TREE_FAMILIES[fid];
+    if (!f) return;
+    const spId = f.father === pid ? f.mother : f.father;
+    res.push({ fam: f, spouseId: spId });
+  });
+  return res;
+}
+
+function renderNodeRow(pid, extraLabel) {
+  const p = TREE_PERSONS[pid];
+  if (!p) return "";
+  const c = getConf(pid);
+  const rsn = getReason(pid) || "";
+  const q = document.getElementById("tree-search").value.trim().toLowerCase();
+  const matchesSearch = personMatches(p, q);
+  const matchesConf = c <= maxConfFilter;
+  const dimmed = (!matchesSearch || !matchesConf) ? "dimmed" : "";
+  const sel = selectedId === pid ? "selected" : "";
+  const dates = [p.birth, p.death].filter(Boolean).map(trDate).join(" – ");
+  const spouses = getSpouses(pid).map(s => s.spouseId && TREE_PERSONS[s.spouseId] ? `+ ${TREE_PERSONS[s.spouseId].name} (${s.spouseId})` : "").filter(Boolean).join("; ");
+  const shortWhy = (c < 60 && rsn) ? rsn.replace(/^Почему\s+\d+%\s*\([^)]*\):\s*/i, "").slice(0, 62).trim() + (rsn.length > 82 ? "…" : "") : "";
+
+  return `<span class="node-row ${dimmed} ${sel}" data-pid="${pid}">
+    <span class="code">${p.id}</span>
+    <strong>${p.name}</strong>
+    ${dates ? `<span class="dates-tag">${dates}</span>` : ""}
+    ${spouses && treeMode === "desc" ? `<span class="spouse-tag">${spouses}</span>` : ""}
+    ${extraLabel ? `<span class="dates-tag">${extraLabel}</span>` : ""}
+    <span class="conf-pill ${confClass(c)}" title="${escHtml(rsn ? `${c}% — ${rsn}` : `${c}%`)}">${c}%</span>
+    ${shortWhy ? `<span class="dates-tag" style="color:#fca5a5" title="${escHtml(rsn)}">(${escHtml(shortWhy)})</span>` : ""}
+  </span>`;
+}
+
+function buildDescTree(pid, visited) {
+  if (visited.has(pid)) return "";
+  visited.add(pid);
+  const p = TREE_PERSONS[pid];
+  if (!p) return "";
+  const childLinks = [];
+  p.fams.forEach(fid => {
+    const f = TREE_FAMILIES[fid];
+    if (f) f.children.forEach(ch => childLinks.push(ch));
+  });
+  const hasKids = childLinks.length > 0;
+  const isColl = collapsed.has(pid);
+  const toggle = hasKids ? `<button class="toggle-btn" data-toggle="${pid}">${isColl ? "+" : "−"}</button>` : `<span style="display:inline-block;width:20px"></span>`;
+  let html = `<li class="tree-li">${toggle} ${renderNodeRow(pid)}`;
+  if (hasKids && !isColl) {
+    html += `<ul class="tree-ul">` + childLinks.map(ch => buildDescTree(ch.id, visited)).join("") + `</ul>`;
+  }
+  html += `</li>`;
+  return html;
+}
+
+function buildAncTree(pid, visited) {
+  if (visited.has(pid)) return "";
+  visited.add(pid);
+  const p = TREE_PERSONS[pid];
+  if (!p) return "";
+  const parents = [];
+  p.parentFams.forEach(fid => {
+    const f = TREE_FAMILIES[fid];
+    if (!f) return;
+    if (f.father) parents.push({ id: f.father, rel: "Father" });
+    if (f.mother) parents.push({ id: f.mother, rel: "Mother" });
+  });
+  const hasPar = parents.length > 0;
+  const isColl = collapsed.has(pid);
+  const toggle = hasPar ? `<button class="toggle-btn" data-toggle="${pid}">${isColl ? "+" : "−"}</button>` : `<span style="display:inline-block;width:20px"></span>`;
+  let html = `<li class="tree-li">${toggle} ${renderNodeRow(pid)}`;
+  if (hasPar && !isColl) {
+    html += `<ul class="tree-ul">` + parents.map(pr => buildAncTree(pr.id, visited)).join("") + `</ul>`;
+  }
+  html += `</li>`;
+  return html;
+}
+
+// ---- Tree chart: cards with connecting lines ----
+const CARD_W = 210, CARD_H = 60, SIB_GAP = 14, GEN_GAP = 64, CHART_PAD = 30;
+const treeBox = document.getElementById("tree-container");
+let treeView = "chart"; // "chart" | "list"
+let chartVertical = false;
+let chartScale = 1;
+let chart = null;       // last layout: { nodes, w, h }
+let chartKey = "";      // root + mode + orientation the view was last centred for
+
+// A node is one box: a person plus, in descendants mode, their spouses.
+function chartNode(pid, visited, dashed) {
+  const node = { pid, dashed, repeat: visited.has(pid), cards: [{ pid }], kids: [], hidden: 0 };
+  const p = TREE_PERSONS[pid];
+  if (node.repeat) return node;
+  visited.add(pid);
+  const next = [];
+  if (treeMode === "desc") {
+    getSpouses(pid).forEach(({ fam, spouseId }) => {
+      if (spouseId && TREE_PERSONS[spouseId]) node.cards.push({ pid: spouseId, spouse: true });
+      const rel = fam.father === pid ? "frel" : "mrel";
+      fam.children.forEach(ch => next.push([ch.id, ch[rel] !== "Birth"]));
+    });
+  } else {
+    p.parentFams.forEach(fid => {
+      const f = TREE_FAMILIES[fid];
+      if (!f) return;
+      const me = f.children.find(ch => ch.id === pid) || {};
+      if (f.father) next.push([f.father, me.frel !== "Birth"]);
+      if (f.mother) next.push([f.mother, me.mrel !== "Birth"]);
+    });
+  }
+  const valid = next.filter(([id]) => TREE_PERSONS[id]);
+  if (collapsed.has(pid)) node.hidden = valid.length;
+  else node.kids = valid.map(([id, d]) => chartNode(id, visited, d));
+  return node;
+}
+
+// "Along" runs across generations, "across" runs between siblings. Sibling subtrees are pushed
+// together until they touch at some generation (lo/hi = a subtree's outline per generation).
+function layoutChart(root) {
+  const nodes = [], levels = [];
+  const across = n => chartVertical ? CARD_W : n.cards.length * CARD_H;
+  const along = n => chartVertical ? n.cards.length * CARD_H : CARD_W;
+  function outline(n, depth) {
+    nodes.push(n);
+    n.depth = depth;
+    levels[depth] = Math.max(levels[depth] || 0, along(n));
+    const lo = [], hi = [];
+    n.kids.forEach(k => {
+      const o = outline(k, depth + 1);
+      let shift = hi.length ? -Infinity : 0;
+      o.lo.forEach((v, d) => { if (d < hi.length) shift = Math.max(shift, hi[d] + SIB_GAP - v); });
+      k.shift = shift;
+      o.lo.forEach((v, d) => {
+        lo[d] = Math.min(d in lo ? lo[d] : Infinity, v + shift);
+        hi[d] = Math.max(d in hi ? hi[d] : -Infinity, o.hi[d] + shift);
+      });
+    });
+    const last = n.kids[n.kids.length - 1];
+    n.rel = last ? (n.kids[0].rel + n.kids[0].shift + last.rel + last.shift) / 2 : 0;
+    return { lo: [n.rel - across(n) / 2, ...lo], hi: [n.rel + across(n) / 2, ...hi] };
+  }
+  const total = outline(root, 0);
+  root.shift = CHART_PAD - Math.min(...total.lo);
+  (function settle(n, base) {
+    n.mid = base + n.shift + n.rel;
+    n.kids.forEach(k => settle(k, base + n.shift));
+  })(root, 0);
+  const offs = [CHART_PAD];
+  levels.forEach((s, i) => { offs[i + 1] = offs[i] + s + GEN_GAP; });
+  const alongTotal = offs[levels.length] - GEN_GAP + CHART_PAD;
+  const acrossTotal = Math.max(...nodes.map(n => n.mid + across(n) / 2)) + CHART_PAD;
+  const up = chartVertical && treeMode === "anc"; // ancestors grow upwards
+  nodes.forEach(n => {
+    n.w = CARD_W;
+    n.h = n.cards.length * CARD_H;
+    const a = up ? alongTotal - offs[n.depth] - along(n) : offs[n.depth];
+    n.x = chartVertical ? n.mid - n.w / 2 : a;
+    n.y = chartVertical ? a : n.mid - n.h / 2;
+    n.out = chartVertical ? [n.mid, up ? n.y : n.y + n.h] : [n.x + n.w, n.mid];
+    n.in = chartVertical ? [n.mid, up ? n.y + n.h : n.y] : [n.x, n.y + CARD_H / 2]; // the person's own card, not the spouse's
+  });
+  return { nodes, w: chartVertical ? acrossTotal : alongTotal, h: chartVertical ? alongTotal : acrossTotal };
+}
+
+function chartCard(card, n, i) {
+  const p = TREE_PERSONS[card.pid];
+  const c = getConf(p.id), rsn = getReason(p.id) || "";
+  const q = document.getElementById("tree-search").value.trim().toLowerCase();
+  const dim = !personMatches(p, q) || c > maxConfFilter;
+  const rest = p.surname && p.name.startsWith(p.surname) ? p.name.slice(p.surname.length).trim() : "";
+  const first = rest ? p.surname : p.name;
+  const dates = [p.birth, p.death].filter(Boolean).map(trDate).join(" – ");
+  const cls = ["tcard", confClass(c).replace("c-", "k-"), card.spouse && "spouse", dim && "dimmed", selectedId === p.id && "selected"];
+  return `<div class="${cls.filter(Boolean).join(" ")}" data-pid="${p.id}" role="button" tabindex="0"
+    style="left:${n.x}px;top:${n.y + i * CARD_H}px" title="${escHtml(`${p.name}${dates ? ", " + dates : ""}\n${c}%${rsn ? " — " + rsn : ""}`)}">
+    <div><strong>${card.spouse ? "⚭ " : ""}${escHtml(first)}</strong><span class="conf-pill ${confClass(c)}">${c}%</span></div>
+    <div><span>${escHtml(rest) || "&nbsp;"}</span></div>
+    <div class="meta"><span>${escHtml(dates || tr("no dates"))}${n.repeat ? " · ↺ " + tr("already shown") : ""}</span><span>${p.id}</span></div>
+  </div>`;
+}
+
+function renderChart() {
+  const key = [rootSelect.value, treeMode, chartVertical].join("|");
+  const left = treeBox.scrollLeft, top = treeBox.scrollTop;
+  const focused = document.activeElement && treeBox.contains(document.activeElement) ? document.activeElement.dataset.pid : null;
+  chart = layoutChart(chartNode(rootSelect.value, new Set(), false));
+  let paths = "", html = "";
+  chart.nodes.forEach(n => {
+    n.kids.forEach(k => {
+      const [x1, y1] = n.out, [x2, y2] = k.in;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const d = chartVertical ? `M${x1} ${y1}C${x1} ${my} ${x2} ${my} ${x2} ${y2}` : `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
+      paths += `<path class="${confClass(Math.min(getConf(n.pid), getConf(k.pid)))}${k.dashed ? " step" : ""}" d="${d}"/>`;
+    });
+    html += n.cards.map((c, i) => chartCard(c, n, i)).join("");
+    if (n.kids.length || n.hidden) {
+      html += `<button class="chart-toggle" data-toggle="${n.pid}" style="left:${n.out[0]}px;top:${n.out[1]}px"
+        title="${tr(n.hidden ? "Expand branch" : "Collapse branch")}">${n.hidden ? "+" + n.hidden : "−"}</button>`;
+    }
+  });
+  treeBox.innerHTML = `<div class="chart-sizer"><div class="chart-canvas" style="width:${chart.w}px;height:${chart.h}px">
+    <svg width="${chart.w}" height="${chart.h}" aria-hidden="true">${paths}</svg>${html}</div></div>`;
+  applyChartScale();
+  if (key !== chartKey) {
+    chartKey = key;
+    chartScale = Math.max(0.8, fitScale()); // as much of the tree as stays readable
+    applyChartScale();
+    centerOnPerson(rootSelect.value, true);
+  } else {
+    treeBox.scrollLeft = left;
+    treeBox.scrollTop = top;
+  }
+  if (focused) {
+    const el = treeBox.querySelector(`.tcard[data-pid="${focused}"]`);
+    if (el) el.focus({ preventScroll: true });
+  }
+}
+
+function fitScale() {
+  return Math.min(1, treeBox.clientWidth / chart.w, treeBox.clientHeight / chart.h);
+}
+
+function applyChartScale() {
+  const sizer = treeBox.querySelector(".chart-sizer");
+  if (!sizer) return;
+  sizer.style.width = chart.w * chartScale + "px";
+  sizer.style.height = chart.h * chartScale + "px";
+  sizer.firstElementChild.style.transform = `scale(${chartScale})`;
+  document.getElementById("zoom-val").textContent = Math.round(chartScale * 100) + "%";
+}
+
+// Zoom keeping the point (px, py) of the panel in place; the panel centre by default.
+function zoomChart(scale, px = treeBox.clientWidth / 2, py = treeBox.clientHeight / 2) {
+  const x = (treeBox.scrollLeft + px) / chartScale, y = (treeBox.scrollTop + py) / chartScale;
+  chartScale = Math.min(2, Math.max(0.15, scale));
+  applyChartScale();
+  treeBox.scrollLeft = x * chartScale - px;
+  treeBox.scrollTop = y * chartScale - py;
+}
+
+function chartBox(pid) {
+  return chart && chart.nodes.find(n => n.cards.some(c => c.pid === pid));
+}
+
+// asRoot puts the box at the edge the tree grows from, so the next generations are visible.
+function centerOnPerson(pid, asRoot) {
+  const n = chartBox(pid);
+  if (!n) return false;
+  const cw = treeBox.clientWidth, ch = treeBox.clientHeight;
+  let x = (n.x + n.w / 2) * chartScale - cw / 2, y = (n.y + n.h / 2) * chartScale - ch / 2;
+  if (asRoot && !chartVertical) x = 0;
+  if (asRoot && chartVertical) y = treeMode === "anc" ? chart.h * chartScale : 0;
+  treeBox.scrollLeft = x;
+  treeBox.scrollTop = y;
+  return true;
+}
+
+function personMatches(p, q) {
+  return !q || (p.id + " " + p.name + " " + p.birthPlace).toLowerCase().includes(q);
+}
+
+// Enter in the search box: next match in this tree, otherwise open the tree of the first match.
+let searchPos = -1;
+function goToMatch() {
+  const q = document.getElementById("tree-search").value.trim().toLowerCase();
+  if (!q) return;
+  const hits = () => [...treeBox.querySelectorAll("[data-pid]")].map(el => el.dataset.pid)
+    .filter((id, i, all) => all.indexOf(id) === i && personMatches(TREE_PERSONS[id], q));
+  let found = hits();
+  if (!found.length && collapsed.size) { collapsed.clear(); renderTree(); found = hits(); }
+  if (found.length) {
+    searchPos = (searchPos + 1) % found.length;
+    const pid = found[searchPos];
+    selectPerson(pid);
+    if (treeView === "chart") centerOnPerson(pid);
+    else treeBox.querySelector(`[data-pid="${pid}"]`).scrollIntoView({ block: "center" });
+    return;
+  }
+  const any = allSorted.find(p => personMatches(p, q));
+  if (any) jumpToTreePerson(any.id);
+}
+
+function setTreeMode(mode) {
+  treeMode = mode;
+  document.querySelectorAll("#tree-mode button").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+}
+
+// A person with nobody in the current direction would be a lone card: turn the tree round.
+function fitModeToRoot() {
+  const p = TREE_PERSONS[rootSelect.value];
+  const hasKids = p.fams.some(id => TREE_FAMILIES[id] && TREE_FAMILIES[id].children.length);
+  if (treeMode === "desc" && !hasKids && p.parentFams.length) setTreeMode("anc");
+  else if (treeMode === "anc" && !p.parentFams.length && hasKids) setTreeMode("desc");
+}
+
+document.querySelectorAll("#tree-view button").forEach(btn => btn.addEventListener("click", () => {
+  treeView = btn.dataset.view;
+  chartKey = "";
+  document.querySelectorAll("#tree-view button").forEach(b => b.classList.toggle("active", b === btn));
+  renderTree();
+}));
+document.getElementById("btn-orient").addEventListener("click", () => {
+  chartVertical = !chartVertical;
+  renderTree();
+});
+document.getElementById("zoom-in").addEventListener("click", () => zoomChart(chartScale * 1.2));
+document.getElementById("zoom-out").addEventListener("click", () => zoomChart(chartScale / 1.2));
+document.getElementById("zoom-val").addEventListener("click", () => zoomChart(1));
+document.getElementById("zoom-fit").addEventListener("click", () => zoomChart(fitScale()));
+document.getElementById("btn-reroot").addEventListener("click", () => { if (selectedId) jumpToTreePerson(selectedId); });
+document.getElementById("tree-search").addEventListener("keydown", e => { if (e.key === "Enter") goToMatch(); });
+
+treeBox.addEventListener("wheel", e => {
+  if (treeView !== "chart" || !(e.ctrlKey || e.metaKey)) return;
+  e.preventDefault();
+  const r = treeBox.getBoundingClientRect();
+  zoomChart(chartScale * Math.exp(-Math.max(-50, Math.min(50, e.deltaY)) * 0.006), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+// Mouse drag moves the chart; touch screens already scroll the panel natively.
+let drag = null, dragged = false;
+treeBox.addEventListener("pointerdown", e => {
+  dragged = false;
+  const r = treeBox.getBoundingClientRect();
+  const onScrollbar = e.clientX - r.left > treeBox.clientWidth || e.clientY - r.top > treeBox.clientHeight;
+  if (treeView !== "chart" || e.pointerType !== "mouse" || e.button !== 0 || onScrollbar) return;
+  drag = { x: e.clientX, y: e.clientY, left: treeBox.scrollLeft, top: treeBox.scrollTop };
+});
+window.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!dragged && Math.hypot(dx, dy) < 5) return;
+  dragged = true;
+  treeBox.classList.add("dragging");
+  treeBox.scrollLeft = drag.left - dx;
+  treeBox.scrollTop = drag.top - dy;
+});
+["pointerup", "pointercancel"].forEach(ev => window.addEventListener(ev, () => {
+  drag = null;
+  treeBox.classList.remove("dragging");
+}));
+treeBox.addEventListener("keydown", e => {
+  const card = e.target.closest(".tcard");
+  if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectPerson(card.dataset.pid); }
+});
+
+function renderTree() {
+  treeBox.classList.toggle("chart", treeView === "chart");
+  document.getElementById("btn-orient").textContent = tr(chartVertical ? "Horizontal" : "Vertical");
+  document.getElementById("chart-tools").style.display = treeView === "chart" ? "" : "none";
+  if (treeView === "chart") { renderChart(); return; }
+  const rootId = rootSelect.value;
+  const visited = new Set();
+  const inner = treeMode === "desc" ? buildDescTree(rootId, visited) : buildAncTree(rootId, visited);
+  document.getElementById("tree-container").innerHTML = `<ul class="tree-ul root-ul">${inner}</ul>`;
+}
+
+document.getElementById("tree-container").addEventListener("click", e => {
+  if (dragged) { dragged = false; return; } // end of a drag, not a click
+  const tgl = e.target.closest("[data-toggle]");
+  if (tgl) {
+    const id = tgl.dataset.toggle;
+    const before = treeView === "chart" && chartBox(id);
+    if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+    renderTree();
+    const after = before && chartBox(id);
+    if (after) { // keep the clicked box under the cursor
+      treeBox.scrollLeft += (after.x - before.x) * chartScale;
+      treeBox.scrollTop += (after.y - before.y) * chartScale;
+    }
+    return;
+  }
+  const row = e.target.closest("[data-pid]");
+  if (row) {
+    selectPerson(row.dataset.pid);
+  }
+});
+
+function selectPerson(pid) {
+  selectedId = pid;
+  const p = TREE_PERSONS[pid];
+  if (!p) return;
+  document.getElementById("insp-empty").style.display = "none";
+  document.getElementById("insp-body").style.display = "block";
+  document.getElementById("insp-name").textContent = p.name;
+  document.getElementById("insp-id-meta").textContent = `${p.id} · ${tr("Gender")}: ${trGender(p.gender)}`;
+
+  if (p.altNames && p.altNames.length) {
+    document.getElementById("insp-alt-wrap").style.display = "block";
+    document.getElementById("insp-alt").textContent = p.altNames.join("; ");
+  } else {
+    document.getElementById("insp-alt-wrap").style.display = "none";
+  }
+
+  const bStr = [trDate(p.birth), p.birthPlace].filter(Boolean).join(", ") || "—";
+  const dStr = [trDate(p.death), p.deathPlace].filter(Boolean).join(", ") || "—";
+  document.getElementById("insp-dates").innerHTML = `<strong>${tr("B:")}</strong> ${bStr}<br><strong>${tr("D:")}</strong> ${dStr}`;
+
+  if (p.notes && p.notes.length) {
+    document.getElementById("insp-notes-wrap").style.display = "block";
+    const notesEl = document.getElementById("insp-notes");
+    notesEl.innerHTML = p.notes.map(n => mdInline(n)).join('<hr style="border:none;border-top:1px dashed var(--border);margin:7px 0">');
+    linkPeople(notesEl);
+    linkHistory(notesEl, [pid]);
+  } else {
+    document.getElementById("insp-notes-wrap").style.display = "none";
+  }
+
+  renderInspectorDocuments(pid);
+
+  const c = getConf(pid);
+  const rsn = getReason(pid) || "";
+  document.getElementById("insp-conf-val").textContent = c + "%";
+  document.getElementById("insp-conf-val").className = `conf-pill ${confClass(c)}`;
+  renderWhySummary(c, rsn);
+  const invBtn = document.getElementById("btn-open-inv");
+  if (typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[pid]) {
+    invBtn.style.display = "inline-block";
+    invBtn.onclick = () => openInvestigationTab(pid);
+  } else {
+    invBtn.style.display = "none";
+  }
+  const storyBtn = document.getElementById("btn-open-story");
+  if (storyBtn && typeof TREE_STORIES !== "undefined" && TREE_STORIES[pid]) {
+    storyBtn.style.display = "inline-block";
+    storyBtn.onclick = () => openStoryTab(pid);
+  } else if (storyBtn) {
+    storyBtn.style.display = "none";
+  }
+  renderTree();
+}
+
+function renderWhySummary(c, rsn) {
+  const el = document.getElementById("insp-why-summary");
+  if (!el) return;
+  const txt = (rsn || "").trim();
+  if (c >= 100) {
+    el.innerHTML = `<strong style="color:#4ade80">${tr("100% — подтверждено:")}</strong> ${mdInline(txt || tr("Полностью подтверждённый факт."))}`;
+  } else {
+    el.innerHTML = `<strong style="color:#fbbf24">${tr("Почему ниже 100% ({c}%):", { c })}</strong> ${mdInline(txt || tr("В БД не заполнены все даты/источники или связь остаётся гипотезой."))}`;
+  }
+  linkPeople(el);
+}
+
+rootSelect.addEventListener("change", () => {
+  collapsed.clear();
+  fitModeToRoot();
+  renderTree();
+});
+document.getElementById("tree-search").addEventListener("input", () => { searchPos = -1; renderTree(); });
+
+document.querySelectorAll("#tree-mode button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    setTreeMode(btn.dataset.mode);
+    renderTree();
+  });
+});
+
+document.querySelectorAll("#conf-filter button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#conf-filter button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    maxConfFilter = Number(btn.dataset.maxconf);
+    renderTree();
+  });
+});
+
+document.getElementById("btn-expand-all").addEventListener("click", () => { collapsed.clear(); renderTree(); });
+document.getElementById("btn-collapse-all").addEventListener("click", () => {
+  Object.keys(TREE_PERSONS).forEach(id => { if (id !== rootSelect.value) collapsed.add(id); });
+  renderTree();
+});
+
+// ---- Findings Table ----
+// FINDINGS: see findings_data.js
+
+let currentStatus = "all";
+let currentMinProb = 0;
+let sortKey = "prob";
+let sortDir = -1;
+
+const tbody = document.getElementById("findings-body");
+const searchInput = document.getElementById("search");
+const countEl = document.getElementById("row-count");
+
+function probColor(p) {
+  if (p >= 85) return "#22c55e";
+  if (p >= 60) return "#f59e0b";
+  return "#94a3b8";
+}
+
+function statusBadge(s) {
+  if (s === "applied") return '<span class="badge b-applied">' + tr("Applied to Tree") + "</span>";
+  return '<span class="badge b-archival">' + tr("Archival Lead") + "</span>";
+}
+
+const KNOWN_RESOURCE_LINKS = [
+  { match: /yandex\.ru\/archive/i, label: "Яндекс.Архив", url: "https://yandex.ru/archive", local: false },
+  { match: /ka-z-ak\.ru/i, label: "ka-z-ak.ru", url: "https://ka-z-ak.ru", local: false },
+  { match: /pamyat-naroda\.ru/i, label: "Память народа", url: "https://pamyat-naroda.ru", local: false },
+  { match: /openlist\.wiki/i, label: "OpenList", url: "https://ru.openlist.wiki", local: false },
+  { match: /base\.memo\.ru/i, label: "Мемориал", url: "https://base.memo.ru", local: false },
+  { match: /1418museum\.ru/i, label: "Дорога памяти", url: "https://1418museum.ru", local: false },
+  { match: /gwar\.mil\.ru/i, label: "Памяти героев ВОВ/ПМВ", url: "https://gwar.mil.ru", local: false },
+  { match: /familio\.org/i, label: "Familio", url: "https://familio.org", local: false },
+  { match: /moypolk\.ru/i, label: "Бессмертный полк", url: "https://www.moypolk.ru", local: false },
+  { match: /vgd\.ru/i, label: "ВГД", url: "https://forum.vgd.ru", local: false },
+  { match: /shuak\.kz/i, label: "shuak.kz", url: "https://shuak.kz", local: false },
+  { match: /geni\.com/i, label: "Geni", url: "https://www.geni.com", local: false },
+  { match: /asu\.ru/i, label: "asu.ru", url: "https://www.asu.ru", local: false },
+  { match: /genealogiya\.kz/i, label: "genealogiya.kz", url: "https://genealogiya.kz", local: false },
+  { match: /e-memory\.kz/i, label: "e-memory.kz (МВД РК)", url: "https://e-memory.kz", local: false },
+  { match: /batyrlarga-tagzym\.kz/i, label: "batyrlarga-tagzym.kz", url: "https://www.batyrlarga-tagzym.kz", local: false },
+  { match: /genealogy-docs\.ru/i, label: "genealogy-docs.ru", url: "https://genealogy-docs.ru", local: false },
+  { match: /1914\.svrt\.ru/i, label: "1914.svrt.ru", url: "https://1914.svrt.ru", local: false },
+  { match: /Archive\.org/i, label: "Archive.org", url: "https://archive.org", local: false },
+  { match: /vko\.gov\.kz/i, label: "ГАВКО (vko.gov.kz)", url: "https://e-arhiv.vko.gov.kz", local: false },
+  { match: /iaoo\.ru/i, label: "ИАОО (iaoo.ru)", url: "https://iaoo.ru", local: false },
+  { match: /wikipedia\.org/i, label: "Wikipedia", url: "https://ru.wikipedia.org", local: false },
+];
+
+function renderSourceCell(f) {
+  const seen = new Set();
+  const chips = [];
+  const addChip = (label, url, local) => {
+    if (seen.has(url)) return;
+    seen.add(url);
+    const cls = local ? "res-link local" : "res-link";
+    const attrs = local ? "" : ' target="_blank" rel="noopener noreferrer"';
+    chips.push(`<a class="${cls}" href="${url}"${attrs}>${tr(label).replace(/^Досье(?= I\d)/, tr("Досье"))} ↗</a>`);
+  };
+  if (Array.isArray(f.links)) {
+    f.links.forEach(l => addChip(l.label, l.url, !/^https?:\/\//i.test(l.url)));
+  }
+  const combined = `${f.source} ${f.title} ${f.action}`;
+  KNOWN_RESOURCE_LINKS.forEach(r => {
+    if (r.match.test(combined)) addChip(r.label, r.url, r.local);
+  });
+  return `<div>${mdInline(f.source)}</div>${chips.length ? `<div class="res-links">${chips.join("")}</div>` : ""}`;
+}
+
+function renderTargetCell(target) {
+  const html = String(target).replace(/\b(I\d{4})\b/g, id => {
+    const p = typeof TREE_PERSONS !== "undefined" ? TREE_PERSONS[id] : null;
+    const pLabel = p ? `${p.name}${p.birth ? ` (${trDate(p.birth)})` : ""}` : "";
+    if (typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[id]) {
+      const tip = pLabel ? `${pLabel} — ${tr("Открыть расследование {id}", { id })}` : tr("Открыть расследование {id}", { id });
+      return `<span class="target-link" onclick="openInvestigationById('${id}')" title="${escHtml(tip)}">${id}</span>`;
+    }
+    if (p) {
+      const tip = `${pLabel} — ${tr("Показать в древе")}`;
+      return `<span class="target-link" onclick="jumpToTreePerson('${id}')" title="${escHtml(tip)}">${id}</span>`;
+    }
+    return id;
+  });
+  return `<span class="code">${html}</span>`;
+}
+
+function openInvestigationById(id) {
+  openInvestigationTab(id);
+}
+
+function findingProbWhy(f) {
+  if (f.prob >= 100) return "";
+  if (f.why) return f.why;
+  if (f.prob <= 10 && /I0023/.test(f.target || "")) {
+    return tr("Конфликт г.р. 1883 vs 1876 и с Герасимом I0119 (1883); вероятнее Гр. Матвеевич (~45%) или нелобановская ветвь");
+  }
+  if (f.status === "archival") {
+    return tr("Архивная гипотеза / однофамилец: прямая связь с персоной древа требует проверки первоисточника");
+  }
+  return tr("Внесено по комплексу данных, но не 100% без прямого первичного скана ЗАГС/метрики или из-за оценочных дат");
+}
+
+function renderFindings() {
+  const q = searchInput.value.trim().toLowerCase();
+  const rows = FINDINGS
+    .filter(f => currentStatus === "all" || f.status === currentStatus)
+    .filter(f => f.prob >= currentMinProb)
+    .filter(f => !q || (f.title + " " + (f.value || "") + " " + f.target + " " + f.source + " " + f.action).toLowerCase().includes(q))
+    .sort((a, b) => {
+      const va = a[sortKey], vb = b[sortKey];
+      if (typeof va === "number") return (va - vb) * sortDir;
+      return String(va || "").localeCompare(String(vb || ""), "ru") * sortDir;
+    });
+
+  countEl.textContent = tr("Showing {n} of {total}", { n: rows.length, total: FINDINGS.length });
+  tbody.innerHTML = rows.map(f => {
+    const whyTxt = findingProbWhy(f);
+    return `
+    <tr>
+      <td class="find-status-cell">${statusBadge(f.status)}</td>
+      <td class="find-title-cell"><span class="cell-label">${tr("Finding / Match")}</span>${mdInline(f.title)}</td>
+      <td class="find-value-cell"><span class="cell-label">${tr("Value & What It Establishes")}</span>${mdInline(f.value || "")}</td>
+      <td class="find-target-cell"><span class="cell-label">${tr("Tree Target")}</span>${renderTargetCell(f.target)}</td>
+      <td class="find-source-cell"><span class="cell-label">${tr("Source(s)")}</span>${renderSourceCell(f)}</td>
+      <td class="find-prob-cell">
+        <span class="cell-label">${tr("Probability")}</span>
+        <div class="prob-wrap" title="${escHtml(whyTxt || tr("Подтверждено прямым первоисточником (100%)"))}">
+          <div class="prob-bar"><div class="prob-fill" style="width:${f.prob}%;background:${probColor(f.prob)}"></div></div>
+          <span class="prob-num" style="color:${probColor(f.prob)}">${f.prob}%</span>
+        </div>
+        ${whyTxt ? `<div class="prob-why">${mdInline(whyTxt)}</div>` : ""}
+      </td>
+      <td class="find-date-cell">${f.date}</td>
+      <td class="find-action-cell"><span class="cell-label">${tr("Action / Next Step")}</span>${mdInline(f.action)}</td>
+    </tr>
+  `;
+  }).join("");
+  linkPeople(tbody);
+}
+
+const findingsSortSelect = document.getElementById("findings-sort");
+function syncFindingsSortSelect() {
+  if (!findingsSortSelect) return;
+  const key = `${sortKey}:${sortDir}`;
+  if ([...findingsSortSelect.options].some(o => o.value === key)) findingsSortSelect.value = key;
+}
+if (findingsSortSelect) {
+  findingsSortSelect.addEventListener("change", () => {
+    const [k, d] = findingsSortSelect.value.split(":");
+    sortKey = k;
+    sortDir = Number(d);
+    renderFindings();
+  });
+}
+
+document.querySelectorAll("#status-filters button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#status-filters button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentStatus = btn.dataset.status;
+    renderFindings();
+  });
+});
+
+document.querySelectorAll("#prob-filters button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#prob-filters button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentMinProb = Number(btn.dataset.minprob);
+    renderFindings();
+  });
+});
+
+document.querySelectorAll("th[data-sort]").forEach(th => {
+  th.addEventListener("click", () => {
+    const k = th.dataset.sort;
+    if (sortKey === k) sortDir *= -1;
+    else { sortKey = k; sortDir = k === "prob" || k === "date" ? -1 : 1; }
+    syncFindingsSortSelect();
+    renderFindings();
+  });
+});
+
+searchInput.addEventListener("input", renderFindings);
+
+function switchTab(name) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+  if (name === "map") initOrRefreshMap();
+  if (name === "migrations") initOrRefreshMigMap();
+}
+
+function jumpToTreePerson(pid) {
+  switchTab("tree");
+  rootSelect.value = pid;
+  collapsed.clear();
+  fitModeToRoot();
+  selectPerson(pid);
+}
+
+function openInvestigationTab(pid) {
+  switchTab("investigations");
+  const sel = document.getElementById("inv-select");
+  if (INVESTIGATIONS[pid]) sel.value = pid;
+  renderInvestigation();
+}
+
+function initInvestigations() {
+  const sel = document.getElementById("inv-select");
+  if (typeof INVESTIGATIONS === "undefined") return;
+  Object.values(INVESTIGATIONS).forEach(inv => {
+    const o = document.createElement("option");
+    o.value = inv.personId;
+    const plain = s => (s || "").replace(/<[^>]+>/g, "");
+    o.textContent = `${inv.personId} — ${plain(inv.title)}${inv.dates ? ` (${plain(inv.dates)})` : ""}`;
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change", renderInvestigation);
+  renderInvestigation();
+}
+
+function renderInvestigation() {
+  const pid = document.getElementById("inv-select").value;
+  const inv = INVESTIGATIONS[pid];
+  const el = document.getElementById("inv-content");
+  if (!inv) { el.innerHTML = ""; return; }
+
+  const artCards = (inv.artifacts || []).map(aid => {
+    const a = ARTIFACTS.find(x => x.id === aid);
+    if (!a) return "";
+    const isDoc = a.type === "document";
+    return `
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
+          <h3 style="border:none;margin:0;padding:0">${a.id}: ${a.title}</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${a.source_url ? `<a class="res-link" href="${a.source_url}" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem;padding:4px 8px">${tr("Оригинал в архиве")} ↗</a>` : ""}
+            <button type="button" onclick="openPhotoModal('${a.id}', '${(a.colorized_file || a.restored_file) ? "enh" : "orig"}')" style="border-color:var(--accent);color:var(--accent);font-size:0.78rem">${tr(isDoc ? "Расшифровка и разбор документа" : "История фото и разбор деталей")} 🔍</button>
+          </div>
+        </div>
+        <div style="color:var(--muted);font-size:0.84rem;margin-bottom:10px">
+          ${a.doc_category ? `<span class="badge b-archival" style="margin-right:6px">${escHtml(a.doc_category)}</span>` : ""}
+          <strong>${tr("Date")}:</strong> ${a.date} &nbsp;|&nbsp; <strong>${tr("Location")}:</strong> ${a.place_title || a.location}
+          ${a.archive_ref ? `<div style="margin-top:3px"><strong>${tr("Архивный шифр")}:</strong> <code>${escHtml(a.archive_ref)}</code></div>` : ""}
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(260px,1.2fr) 1fr;gap:16px;align-items:start">
+          <div>
+            ${(a.colorized_file || a.restored_file) ? `
+              <div style="margin-bottom:8px">
+                <div class="insp-label" style="margin-bottom:4px">${tr(a.restored_file ? "Отреставрированная версия" : "Цветная историческая реконструкция")} (${tr("клик по фото — история")})</div>
+                <img class="photo-clickable" onclick="openPhotoModal('${a.id}', 'enh')" src="${a.restored_file || a.colorized_file}" alt="${a.title}" style="width:100%;border-radius:8px;border:1px solid var(--border)">
+              </div>
+              <div>
+                <div class="insp-label" style="margin-bottom:4px">${tr("Оригинал (скан — клик по фото — история)")}</div>
+                <img class="photo-clickable" onclick="openPhotoModal('${a.id}', 'orig')" src="${a.file}" alt="${a.title}" style="width:100%;border-radius:8px;border:1px solid var(--border)">
+              </div>` : `<div><div class="insp-label" style="margin-bottom:4px">${tr(isDoc ? "Расшифровка и разбор документа" : "Клик по фото — история и разбор деталей")}</div><img class="photo-clickable" onclick="openPhotoModal('${a.id}', 'orig')" src="${a.file}" alt="${a.title}" style="width:100%;border-radius:8px;border:1px solid var(--border)"></div>`}
+          </div>
+          <div>
+            <div class="insp-label">${tr(isDoc ? "Персоны в документе" : "People in Photo (Left to Right)")}</div>
+            <ol style="margin:6px 0 12px;padding-left:18px;font-size:0.85rem">
+              ${a.people.map(pp => `<li style="margin-bottom:4px">
+                <a href="#" onclick="jumpToTreePerson('${pp.id}');return false;" style="color:var(--accent);text-decoration:none;font-weight:600">${pp.name} (${pp.id})</a>
+                <div style="color:var(--muted);font-size:0.78rem">${pp.note}</div>
+              </li>`).join("")}
+            </ol>
+            ${isDoc && a.transcription && a.transcription.length ? `
+              <div class="insp-label">${tr("Полная расшифровка документа")}</div>
+              <ul style="margin:6px 0 12px;padding-left:18px;font-size:0.8rem;color:#e2e8f0">
+                ${a.transcription.slice(0, 8).map(t => `<li style="margin-bottom:3px">${mdInline(t)}</li>`).join("")}
+                ${a.transcription.length > 8 ? `<li style="color:var(--muted)"><em>… (${a.transcription.length} строк — откройте карточку полностью)</em></li>` : ""}
+              </ul>` : `
+              <div class="insp-label">${tr("Visual Analysis")}</div>
+              <ul style="margin:6px 0 0;padding-left:18px;font-size:0.82rem;color:#cbd5e1">
+                ${(a.visual_notes || []).map(vn => `<li style="margin-bottom:4px">${vn}</li>`).join("")}
+              </ul>`}
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+
+  el.innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h3 style="border:none;margin:0;padding:0">${inv.personId} — ${inv.title}${inv.dates ? ` <span style="color:var(--muted);font-weight:500">(${inv.dates})</span>` : ""}${inv.status ? ` <span class="badge b-${/reference/i.test(inv.status) ? "applied" : "archival"}" style="vertical-align:middle">${tr(inv.status)}</span>` : ""}</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button onclick="jumpToTreePerson('${inv.personId}')">${tr("View in Tree")}</button>
+          <button onclick="openStoryTab('${inv.personId}')" style="border-color:var(--green);color:var(--green)">${tr("Full Story & Geo Path")}</button>
+        </div>
+      </div>
+      <p style="margin:10px 0 0;font-size:0.9rem">${inv.summary}</p>
+      ${(inv.facts && inv.facts.length) ? `<ul style="margin:10px 0 0;padding-left:18px;font-size:0.85rem;color:#cbd5e1">
+        ${inv.facts.map(f => `<li style="margin-bottom:3px;margin-left:${(f.depth || 0) * 14}px">${f.label ? `<strong>${tr(f.label)}:</strong> ` : ""}${f.value}</li>`).join("")}
+      </ul>` : ""}
+      ${inv.source ? `<div style="margin-top:10px;font-size:0.78rem;color:var(--muted)">${tr("Source of truth")}: <a href="${inv.source}" style="color:var(--accent)">${inv.source}</a></div>` : ""}
+    </div>
+    ${historyCard(pid)}
+    ${artCards}
+    ${(inv.sections || []).map(sec => `<div class="card" style="margin-bottom:16px">
+      <h3>${tr(sec.heading)}</h3>
+      ${renderSectionBlocks(sec.blocks)}
+    </div>`).join("")}
+    ${(inv.timeline && inv.timeline.length) ? `<div class="table-wrap">
+      <table>
+        <thead><tr><th>${tr("Date")}</th><th>${tr("Event / Fact")}</th><th>${tr("Confidence")}</th><th>${tr("Source")}</th></tr></thead>
+        <tbody>
+          ${inv.timeline.map(t => `<tr>
+            <td style="white-space:nowrap;font-weight:600">${t.date}</td>
+            <td>${t.event}</td>
+            <td><span class="conf-pill ${confClass(t.conf)}">${t.conf}%</span></td>
+            <td style="color:var(--muted)">${t.source}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : ""}`;
+  linkPeople(el);
+  linkHistory(el, [pid]);
+}
+
+// Blocks come from export_investigations_js.py: h3 | p | ul | table (inline markdown already HTML)
+function renderSectionBlocks(blocks) {
+  return (blocks || []).map(b => {
+    if (b.type === "h3") return `<h4 style="margin:14px 0 6px;font-size:0.92rem;color:var(--accent)">${b.text}</h4>`;
+    if (b.type === "p") return `<p style="margin:0 0 10px;font-size:0.86rem">${b.text}</p>`;
+    if (b.type === "ul") return `<ul style="margin:0 0 10px;padding-left:18px;font-size:0.86rem">
+      ${b.items.map(it => `<li style="margin-bottom:6px;margin-left:${(it.depth || 0) * 16}px">${it.text}</li>`).join("")}
+    </ul>`;
+    if (b.type === "table") return `<div class="table-wrap" style="margin:0 0 10px">
+      <table>
+        <thead><tr>${b.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table>
+    </div>`;
+    return "";
+  }).join("");
+}
+
+// ---- OpenStreetMap Events Map ----
+const BRANCH_COLORS = {
+  bloshchitsyn: "#38bdf8",
+  grechushnikov: "#a855f7",
+  bespalov: "#22c55e",
+  sopilkin: "#f59e0b",
+  shamchinsky: "#f43f5e",
+  historical: "#eab308"
+};
+let osmMap = null;
+let osmLayerGroup = null;
+let osmPathGroup = null;
+let osmMarkersById = {};
+
+function attachBaseMapLayers(targetMap) {
+  const osmHot = L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Tiles style by <a href="https://www.hotosm.org/">HOT</a> hosted by OSM France'
+  });
+  const osmFr = L.tileLayer("https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> France'
+  });
+  const openTopo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+    maxZoom: 17,
+    attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | Style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a>'
+  });
+  const esriStreet = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 18,
+    attribution: 'Tiles &copy; Esri &mdash; OpenStreetMap / GIS'
+  });
+  osmHot.addTo(targetMap);
+  L.control.layers({
+    "OSM Humanitarian (HOT)": osmHot,
+    "OpenStreetMap FR": osmFr,
+    "OpenTopoMap": openTopo,
+    "Esri Street Map": esriStreet
+  }).addTo(targetMap);
+}
+
+function initOrRefreshMap() {
+  const el = document.getElementById("osm-map");
+  if (!el) return;
+  if (typeof L === "undefined") {
+    el.innerHTML = `<div style="padding:24px;color:var(--muted)">${tr("Leaflet / OpenStreetMap tiles недоступны без сети — используйте прямые ссылки OpenStreetMap в таблице ниже.")}</div>`;
+    renderMapTable();
+    return;
+  }
+  if (!osmMap) {
+    osmMap = L.map("osm-map", { center: [49.0, 68.0], zoom: 4 });
+    attachBaseMapLayers(osmMap);
+    osmPathGroup = L.layerGroup().addTo(osmMap);
+    osmLayerGroup = L.layerGroup().addTo(osmMap);
+
+    ["map-search", "map-branch", "map-etype", "map-paths", "map-hist"].forEach(id => {
+      const ctrl = document.getElementById(id);
+      if (ctrl) ctrl.addEventListener(id === "map-search" ? "input" : "change", renderMapData);
+    });
+    renderMapData();
+  }
+  setTimeout(() => osmMap.invalidateSize(), 80);
+}
+
+function getFilteredMapPlaces() {
+  if (typeof TREE_PLACES === "undefined") return [];
+  const q = (document.getElementById("map-search")?.value || "").trim().toLowerCase();
+  const br = document.getElementById("map-branch")?.value || "all";
+  const et = document.getElementById("map-etype")?.value || "all";
+  const showHist = document.getElementById("map-hist")?.checked ?? true;
+
+  return TREE_PLACES.map(pl => {
+    const isHist = pl.id.startsWith("H");
+    if (isHist && !showHist && br !== "historical") return null;
+    if (br === "historical" && !isHist) return null;
+
+    let evs = pl.events || [];
+    if (!isHist) {
+      evs = evs.filter(ev => {
+        if (br !== "all" && ev.branch !== br) return false;
+        if (et !== "all" && ev.eventType !== et) return false;
+        if (q) {
+          const hay = `${pl.title} ${pl.id} ${pl.note || ""} ${ev.personId} ${ev.personName} ${ev.date} ${ev.eventType}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (!evs.length) return null;
+    } else if (q) {
+      const hay = `${pl.title} ${pl.id} ${pl.note || ""} ${(pl.persons || []).join(" ")}`.toLowerCase();
+      if (!hay.includes(q)) return null;
+    }
+    return { ...pl, isHist, filteredEvents: evs };
+  }).filter(Boolean);
+}
+
+function dominantBranch(pl) {
+  if (pl.isHist) return "historical";
+  const counts = {};
+  (pl.filteredEvents || []).forEach(e => { counts[e.branch] = (counts[e.branch] || 0) + 1; });
+  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "bloshchitsyn";
+}
+
+function renderMapData() {
+  const filtered = getFilteredMapPlaces();
+  renderMapTable(filtered);
+  if (!osmMap || !osmLayerGroup) return;
+
+  osmLayerGroup.clearLayers();
+  osmPathGroup.clearLayers();
+  osmMarkersById = {};
+  const bounds = [];
+
+  filtered.forEach(pl => {
+    if (pl.lat == null || pl.lon == null) return;
+    bounds.push([pl.lat, pl.lon]);
+    const br = dominantBranch(pl);
+    const color = BRANCH_COLORS[br] || "#38bdf8";
+    const cnt = pl.isHist ? (pl.persons || []).length : pl.filteredEvents.length;
+    const radius = pl.isHist ? 8 : Math.min(18, 6 + Math.sqrt(cnt) * 2.5);
+
+    const marker = L.circleMarker([pl.lat, pl.lon], {
+      radius,
+      color: pl.isHist ? "#ffffff" : color,
+      weight: pl.isHist ? 2 : 1.5,
+      fillColor: color,
+      fillOpacity: 0.78
+    });
+
+    const evListHtml = pl.isHist
+      ? `<div style="margin:6px 0;font-size:12px">${pl.note}</div><div style="font-size:11px;color:#475569">${tr("Персоны")}: ${(pl.persons || []).map(pid => `<a href="#" onclick="jumpToTreePerson('${pid}');return false;">${pid}</a>${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[pid]) ? ` (<a href="#" onclick="openStoryTab('${pid}');return false;">${tr("история")}</a>)` : ""}`).join(", ")}</div>`
+      : `<ul style="margin:6px 0;padding-left:16px;max-height:190px;overflow:auto;font-size:12px">
+          ${pl.filteredEvents.map(ev => `<li style="margin-bottom:4px">
+            <strong>${tr(ev.eventType)}</strong>${ev.date ? ` (${trDate(ev.date)})` : ""}:
+            <a href="#" onclick="jumpToTreePerson('${ev.personId}');return false;">${ev.personName} (${ev.personId})</a>
+            ${(typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[ev.personId]) ? ` · <a href="#" onclick="openInvestigationTab('${ev.personId}');return false;">${tr("досье")}</a>` : ""}
+            ${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[ev.personId]) ? ` · <a href="#" onclick="openStoryTab('${ev.personId}');return false;">${tr("история")}</a>` : ""}
+          </li>`).join("")}
+        </ul>`;
+
+    marker.bindPopup(`
+      <div style="min-width:240px;max-width:340px;color:#0f172a">
+        <div style="font-weight:700;font-size:13px">${pl.title}</div>
+        <div style="font-size:11px;color:#475569;margin-top:2px">${pl.id} · ${pl.lat.toFixed(4)}, ${pl.lon.toFixed(4)} (${pl.precision === "district" ? tr("прибл. центр р-на") : tr("точно")})</div>
+        ${pl.note && !pl.isHist ? `<div style="font-size:11px;color:#334155;margin-top:3px">${pl.note}</div>` : ""}
+        ${evListHtml}
+        <div style="margin-top:6px"><a href="${pl.osmUrl}" target="_blank" rel="noopener noreferrer">${tr("Открыть в OpenStreetMap")} ↗</a></div>
+      </div>
+    `);
+    marker.addTo(osmLayerGroup);
+    osmMarkersById[pl.id] = marker;
+  });
+
+  // Parent -> Child migration lines
+  const showPaths = document.getElementById("map-paths")?.checked ?? true;
+  if (showPaths && typeof TREE_FAMILIES !== "undefined" && typeof TREE_MAP_EVENTS !== "undefined") {
+    const firstCoordByPerson = {};
+    TREE_MAP_EVENTS.forEach(ev => {
+      if (!firstCoordByPerson[ev.personId]) firstCoordByPerson[ev.personId] = ev;
+    });
+    const visiblePersonIds = new Set();
+    filtered.forEach(pl => (pl.filteredEvents || []).forEach(ev => visiblePersonIds.add(ev.personId)));
+
+    const drawn = new Set();
+    Object.values(TREE_FAMILIES).forEach(fam => {
+      [fam.father, fam.mother].forEach(pid => {
+        if (!pid || !firstCoordByPerson[pid]) return;
+        const pEv = firstCoordByPerson[pid];
+        (fam.children || []).forEach(ch => {
+          const cEv = firstCoordByPerson[ch.id];
+          if (!cEv) return;
+          if (!visiblePersonIds.has(pid) && !visiblePersonIds.has(ch.id)) return;
+          if (Math.abs(pEv.lat - cEv.lat) < 0.01 && Math.abs(pEv.lon - cEv.lon) < 0.01) return;
+          const key = `${pEv.placeId}->${cEv.placeId}`;
+          if (drawn.has(key)) return;
+          drawn.add(key);
+          const col = BRANCH_COLORS[cEv.branch] || "#94a3b8";
+          L.polyline([[pEv.lat, pEv.lon], [cEv.lat, cEv.lon]], {
+            color: col,
+            weight: 1.8,
+            opacity: 0.45,
+            dashArray: "5, 6"
+          }).addTo(osmPathGroup);
+        });
+      });
+    });
+  }
+
+  if (bounds.length > 0) {
+    osmMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 9 });
+  }
+}
+
+function focusPlaceOnMap(placeId) {
+  const m = osmMarkersById[placeId];
+  if (m && osmMap) {
+    osmMap.setView(m.getLatLng(), 9, { animate: true });
+    m.openPopup();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function renderMapTable(filteredArg) {
+  const filtered = filteredArg || getFilteredMapPlaces();
+  const countElMap = document.getElementById("map-count");
+  const totalEvents = filtered.reduce((acc, pl) => acc + (pl.filteredEvents ? pl.filteredEvents.length : 0), 0);
+  if (countElMap) {
+    countElMap.textContent = tr("Places: {n} · mapped events: {e}", { n: filtered.length, e: totalEvents });
+  }
+  const tbodyMap = document.getElementById("map-places-body");
+  if (!tbodyMap) return;
+
+  tbodyMap.innerHTML = filtered.map(pl => {
+    const precCls = pl.precision === "district" ? "prec-district" : "prec-exact";
+    const precLbl = pl.precision === "db" ? tr("коорд. в БД") : pl.precision === "exact" ? tr("точное место") : tr("центр р-на/обл.");
+    const peopleHtml = pl.isHist
+      ? `<div>${pl.note}</div><div style="margin-top:4px;font-size:0.78rem">${(pl.persons || []).map(pid => `<span class="target-link" onclick="jumpToTreePerson('${pid}')">${pid}</span>${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[pid]) ? ` (<span class="target-link" onclick="openStoryTab('${pid}')">${tr("история")}</span>)` : ""}`).join(", ")}</div>`
+      : pl.filteredEvents.map(ev => `
+          <div style="margin-bottom:3px;font-size:0.82rem">
+            <span class="badge ${ev.eventType === "Birth" ? "b-applied" : ev.eventType === "Death" ? "b-rose" : "b-archival"}">${tr(ev.eventType)}</span>
+            ${ev.date ? `<span style="color:var(--muted)">${trDate(ev.date)}</span>` : ""}
+            <span class="target-link" onclick="jumpToTreePerson('${ev.personId}')" title="${tr("Показать в дереве")}">${ev.personName} (${ev.personId})</span>
+            ${(typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[ev.personId]) ? ` · <span class="target-link" onclick="openInvestigationTab('${ev.personId}')">${tr("досье")}</span>` : ""}
+            ${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[ev.personId]) ? ` · <span class="target-link" onclick="openStoryTab('${ev.personId}')">${tr("история")}</span>` : ""}
+          </div>
+        `).join("");
+
+    return `
+      <tr>
+        <td>
+          <strong>${pl.title}</strong>
+          <div style="color:var(--muted);font-size:0.76rem">${pl.id}${pl.note && !pl.isHist ? ` · ${pl.note}` : ""}</div>
+        </td>
+        <td style="white-space:nowrap">
+          <div class="code">${pl.lat.toFixed(4)}, ${pl.lon.toFixed(4)}</div>
+          <div style="margin-top:4px"><span class="prec-badge ${precCls}">${precLbl}</span></div>
+        </td>
+        <td>${peopleHtml}</td>
+        <td style="white-space:nowrap">
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <a class="res-link" href="${pl.osmUrl}" target="_blank" rel="noopener noreferrer">OpenStreetMap ↗</a>
+            <button onclick="focusPlaceOnMap('${pl.id}')" style="font-size:0.74rem;padding:3px 8px">${tr("Zoom Map")}</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+  linkPeople(tbodyMap);
+}
+
+// ---- Person Stories & Geo Journeys (All Persons) ----
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[ch]));
+}
+
+// Links archive citations at render time. Same algorithm as linkify() in source_links.py,
+// which also generates the rules (source_links.js).
+let sourceLinkRules = null;
+function linkifySources(s) {
+  let text = String(s || "");
+  if (!text || typeof SOURCE_LINK_RULES === "undefined") return text;
+  if (!sourceLinkRules) {
+    sourceLinkRules = SOURCE_LINK_RULES.map(r => ({ ...r, any: new RegExp(r.re, "g"), full: new RegExp(`^(?:${r.re})$`) }));
+  }
+  const kept = [];
+  const keep = v => `\u0001${kept.push(v) - 1}\u0002`;
+  const target = (r, g1) => r.map ? r.map[g1] : r.url.replace("{1}", () => g1 || "");
+  const active = sourceLinkRules.filter(r => !r.has || text.includes(r.has));
+  text = text.replace(/!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\((?:[^()]|\([^()]*\))*\)|<?https?:\/\/[^\s)\]<>"'`]+>?/g, keep);
+  text = text.replace(/`([^`\n]+)`/g, (whole, code) => {
+    for (const r of active) {
+      const m = r.full.exec(code);
+      const url = m && target(r, m[1]);
+      if (url) return keep(`[${whole}](${url})`);
+    }
+    return keep(whole);
+  });
+  for (const r of active) {
+    text = text.replace(r.any, (...a) => {
+      const [m, g1] = a;
+      const at = a.find(x => typeof x === "number");
+      const src = a[a.indexOf(at) + 1];
+      const url = target(r, typeof g1 === "string" ? g1 : "");
+      if (!url) return m;
+      const tail = src.slice(at + m.length, at + m.length + 24).replace(/\u0001(\d+)\u0002/g, (_, i) => kept[i]);
+      return keep(/^[\s*|—–:(`]{0,8}\[[^\]]*\]\(https?:/.test(tail) ? m : `[${m}](${url})`);
+    });
+  }
+  while (text.includes("\u0001")) text = text.replace(/\u0001(\d+)\u0002/g, (_, i) => kept[i]);
+  return text;
+}
+
+function mdInline(s) {
+  let out = escHtml(linkifySources(s));
+  out = out.replace(/\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)|(https?:\/\/[^\s<>"'\)\]]+)/g, (m, label, url, bareUrl) => {
+    if (label !== undefined) {
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${label}</a>`;
+    }
+    const clean = bareUrl.replace(/[.,;:!?]+$/, "");
+    const tail = bareUrl.slice(clean.length);
+    return `<a href="${clean}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${clean}</a>${tail}`;
+  });
+  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/`([^`]+)`/g, '<span class="code">$1</span>');
+  return out;
+}
+
+function cleanDocUrl(u) {
+  let s = String(u || "").trim().replace(/[.,;:!?]+$/, "");
+  s = s.replace(/([?&])backurl=[^&#]*(?:&|$)/g, "$1").replace(/[?&]+$/, "");
+  return s;
+}
+
+function docUrlKey(u) {
+  return cleanDocUrl(u).replace(/\/+$/, "").toLowerCase();
+}
+
+function docRecordTokens(u) {
+  const s = cleanDocUrl(u);
+  const tokens = [];
+  let m = s.match(/gwar\.mil\.ru\/(?:heroes|documents)\/[^?#]*?(\d{5,})/i);
+  if (m) tokens.push("gwar:" + m[1]);
+  m = s.match(/(?:poisk\.re|obd-memorial\.ru|podvignaroda\.ru|pamyat-naroda\.ru)\/.*?(?:id=|[=/_a-z])(\d{6,})(?!\d)/i);
+  if (m) tokens.push("wwii:" + m[1]);
+  m = s.match(/yandex\.ru\/archive\/catalog\/([0-9a-f-]{20,}\/\d+)/i);
+  if (m) tokens.push("ya:" + m[1].toLowerCase());
+  m = s.match(/batyrlarga-tagzym\.kz\/[^?#]*\/(\d{4,})/i);
+  if (m) tokens.push("batyr:" + m[1]);
+  m = s.match(/e-memory\.kz\/[^#]*?[?&]ID=(\d+)/i);
+  if (m) tokens.push("emem:" + m[1]);
+  return tokens;
+}
+
+function parseDocUrl(u) {
+  const m = cleanDocUrl(u).match(/^https?:\/\/([^/?#]+)([^?#]*)(\?[^#]*)?(#.*)?$/i);
+  if (!m) return null;
+  return { host: m[1].toLowerCase(), path: m[2] || "", search: m[3] || "", hash: m[4] || "" };
+}
+
+function hasMeaningfulDocUrl(u) {
+  const parsed = parseDocUrl(u);
+  if (!parsed) return false;
+  const path = parsed.path.replace(/\/+$/, "");
+  if (/\/search\/collection\/\d+/i.test(path)) return false;
+  const qParams = parsed.search.replace(/^\?/, "").split("&").filter(k => k && !/^(?:lang|utm_[^=]*|pageNum)=?/i.test(k));
+  return (path.length > 0 && path !== "/ru" && path !== "/en") || parsed.hash.length > 1 || qParams.length > 0;
+}
+
+function formatArchiveDocLabel(u) {
+  const s = cleanDocUrl(u);
+  const parsed = parseDocUrl(s);
+  if (!parsed) return tr("Архивная ссылка");
+  const host = parsed.host.replace(/^www\./, "");
+  const path = parsed.path;
+  if (host.includes("gwar.mil.ru")) {
+    const hm = path.match(/(\d{5,})/);
+    if (path.includes("/documents/")) return `GWAR док. ${hm ? hm[1] : ""}`.trim();
+    if (path.includes("/army/")) return `GWAR часть ${hm ? hm[1] : ""}`.trim();
+    return `GWAR ${hm ? "№ " + hm[1] : ""}`.trim();
+  }
+  if (host.includes("yandex.ru") && path.includes("/archive/")) {
+    const ym = path.match(/\/(\d+)(?:\/|$)/);
+    return ym ? `Яндекс.Архив (скан ${ym[1]})` : "Яндекс.Архив (дело)";
+  }
+  if (host.includes("pamyat-naroda.ru")) {
+    const pm = path.match(/(\d{6,})/);
+    if (path.includes("vpp")) return `Память народа (ВПП ${pm ? pm[1] : ""})`.trim();
+    if (path.includes("nagrazhden") || path.includes("kartoteka")) return `Память народа (${pm ? pm[1] : "карта"})`;
+    if (path.includes("donesenie")) return `Память народа (донесение ${pm ? pm[1] : ""})`.trim();
+    return `Память народа (${pm ? pm[1] : "дело"})`;
+  }
+  if (host.includes("poisk.re")) {
+    const pm = path.match(/(\d{6,})/);
+    return `poisk.re (${pm ? pm[1] : "запись"})`;
+  }
+  if (host.includes("obd-memorial.ru")) {
+    const om = s.match(/id=(\d+)/i);
+    return `ОБД Мемориал (${om ? om[1] : "запись"})`;
+  }
+  if (host.includes("ka-z-ak.ru")) return "ka-z-ak.ru (метрика/СКВ)";
+  if (host.includes("genealogy-docs.ru")) {
+    const slug = path.split("/").filter(Boolean).pop() || "";
+    return `genealogy-docs.ru${slug ? " (" + slug + ")" : ""}`;
+  }
+  if (host.includes("genealogiya.kz")) {
+    const slug = path.split("/").filter(Boolean).pop() || "";
+    return `genealogiya.kz${slug ? " (" + slug + ")" : ""}`;
+  }
+  if (host.includes("e-memory.kz")) return "e-memory.kz (МВД РК)";
+  if (host.includes("batyrlarga-tagzym.kz")) {
+    const bm = path.match(/(\d{4,})/);
+    return `batyrlarga (${bm ? bm[1] : "запись"})`;
+  }
+  if (host.includes("openlist.wiki")) return "OpenList (дело)";
+  if (host.includes("base.memo.ru")) return "Мемориал (дело)";
+  if (host.includes("familysearch.org")) return "FamilySearch";
+  if (host.includes("forum.vgd.ru")) return "Форум ВГД";
+  return host;
+}
+
+function clipDocText(s, maxLen = 160) {
+  let t = String(s || "")
+    .replace(/\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)/g, "$1")
+    .replace(/https?:\/\/[^\s<>"'\)\]]+/g, "")
+    .replace(/\(\s*(?:[,:;–—-]|\s|(?:^|[\s(])(?:и|или)(?=[\s)]|$))*\s*\)/gi, "")
+    .replace(/[`*]/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/([(:,\s])(?:и|или)\s*(?=[,;.]|\s*$)/gi, "$1")
+    .replace(/\s*([,;:])(?:\s*[,;:])+/g, "$1")
+    .replace(/:\s*[,;.]+\s*$/g, "")
+    .replace(/^[\s\-–—•\d.),:;]+|[\s,;]+$/g, "")
+    .trim();
+  if (t.length <= maxLen) return t;
+  const cut = t.slice(0, maxLen).replace(/\s+\S*$/, "");
+  return (cut || t.slice(0, maxLen)).replace(/[.,;:–—-]+$/, "") + "…";
+}
+
+function findingTargetsPerson(targetStr, pid) {
+  const s = String(targetStr || "");
+  if (!s || !pid) return false;
+  const num = parseInt(pid.slice(1), 10);
+  const direct = s.match(/\bI\d{4}(?:\s*[–-]\s*I?\d{4})?\b/g) || [];
+  for (const tok of direct) {
+    const m = tok.match(/^I(\d{4})(?:\s*[–-]\s*I?(\d{4}))?$/);
+    if (!m) continue;
+    const lo = parseInt(m[1], 10);
+    const hi = m[2] ? parseInt(m[2], 10) : lo;
+    if (num >= lo && num <= hi) return true;
+  }
+  return false;
+}
+
+function collectPersonDocuments(pid) {
+  const docs = [];
+  const seenUrls = new Set();
+  const seenTokens = new Set();
+  const markUrl = raw => {
+    const k = docUrlKey(raw);
+    if (k) seenUrls.add(k);
+    docRecordTokens(raw).forEach(t => seenTokens.add(t));
+  };
+  const isSeen = raw => {
+    if (seenUrls.has(docUrlKey(raw))) return true;
+    return docRecordTokens(raw).some(t => seenTokens.has(t));
+  };
+
+  // 1. Digitized archival documents & handwritten sheets in artifacts/
+  if (typeof ARTIFACTS !== "undefined") {
+    const storyArtIds = new Set(((typeof TREE_STORIES !== "undefined" && TREE_STORIES[pid]?.artifacts) || []).map(x => x.id));
+    ARTIFACTS.forEach(a => {
+      if (a.type !== "document") return;
+      const slot = (a.people || []).find(pp => pp.id === pid);
+      if (!slot && !storyArtIds.has(a.id)) return;
+      const isDoc = a.type === "document";
+      const links = [];
+      const addExt = (label, raw) => {
+        if (!raw) return;
+        const clean = cleanDocUrl(raw);
+        const key = docUrlKey(clean);
+        if (!clean || links.some(l => docUrlKey(l.url) === key)) return;
+        markUrl(clean);
+        links.push({ label, url: clean });
+      };
+      if (a.source_url) addExt(tr("Оригинал в архиве"), a.source_url);
+      (a.related_urls || []).forEach(ru => addExt(ru.label || formatArchiveDocLabel(ru.url), ru.url));
+      (a.pages || []).forEach(pg => { if (pg.source_url) markUrl(pg.source_url); });
+
+      docs.push({
+        kind: "artifact",
+        aid: a.id,
+        isDoc,
+        badge: a.doc_category || tr("Рукопись семьи"),
+        date: a.date || "",
+        title: `${a.id}: ${a.title}`,
+        desc: (slot && slot.note) || clipDocText(a.place_context || "", 150),
+        meta: a.archive_ref || "",
+        pagesCount: (a.pages || []).length,
+        links,
+      });
+    });
+  }
+
+  // 2. Research findings linking directly to external archival documents
+  if (typeof FINDINGS !== "undefined") {
+    FINDINGS.forEach(f => {
+      if (!f || f.prob <= 10 || !findingTargetsPerson(f.target, pid)) return;
+      const links = [];
+      (f.links || []).forEach(l => {
+        if (!l || !/^https?:\/\//i.test(l.url || "")) return;
+        if (/^(Исключ|Отвод|Чуж)/i.test(l.label || "")) return;
+        if (!hasMeaningfulDocUrl(l.url) || isSeen(l.url)) return;
+        const clean = cleanDocUrl(l.url);
+        markUrl(clean);
+        links.push({ label: l.label || formatArchiveDocLabel(clean), url: clean });
+      });
+      if (!links.length) return;
+      docs.push({
+        kind: "finding",
+        badge: tr("Документ из находок"),
+        date: f.prob < 100 ? tr("Вероятность {p}%", { p: f.prob }) : (f.date || "100%"),
+        title: clipDocText(f.title, 105),
+        desc: clipDocText(f.value || f.action || "", 165),
+        meta: clipDocText(f.source || "", 90),
+        links,
+      });
+    });
+  }
+
+  // 3. Direct archival links and resolved ciphers inside Gramps notes
+  const person = typeof TREE_PERSONS !== "undefined" ? TREE_PERSONS[pid] : null;
+  if (person && Array.isArray(person.notes)) {
+    person.notes.forEach(note => {
+      String(note || "").split(/\n+/).forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed || /^(?:поиск по месту|профильн\w+ архив)/i.test(trimmed)) return;
+        const linked = linkifySources(trimmed);
+        const links = [];
+        const rx = /\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)|(https?:\/\/[^\s<>"'\)\]]+)/g;
+        let m;
+        while ((m = rx.exec(linked)) !== null) {
+          const rawUrl = m[2] || m[3];
+          if (!/^https?:\/\//i.test(rawUrl || "") || !hasMeaningfulDocUrl(rawUrl) || isSeen(rawUrl)) continue;
+          const clause = linked.slice(Math.max(0, m.index - 110), m.index + m[0].length + 60);
+          if (/однофамил|исключ|отвед|чуж(?:ой|ая|ое|ие|их)\b|не наш/i.test(clause)) continue;
+          const clean = cleanDocUrl(rawUrl);
+          markUrl(clean);
+          const lbl = m[1] ? m[1].replace(/^`|`$/g, "") : formatArchiveDocLabel(clean);
+          links.push({ label: lbl, url: clean });
+        }
+        if (!links.length) return;
+        const desc = clipDocText(trimmed, 165) || tr("Архивная ссылка из базы данных персоны.");
+        docs.push({
+          kind: "note",
+          badge: tr("Документ из заметок"),
+          date: "",
+          title: links.map(l => l.label).slice(0, 2).join(" · "),
+          desc,
+          meta: "",
+          links,
+        });
+      });
+    });
+  }
+
+  return docs;
+}
+
+function renderInspectorDocuments(pid) {
+  const wrap = document.getElementById("insp-docs-wrap");
+  const listEl = document.getElementById("insp-docs");
+  const cntEl = document.getElementById("insp-docs-count");
+  if (!wrap || !listEl) return;
+  const docs = collectPersonDocuments(pid);
+  if (!docs.length) {
+    wrap.style.display = "none";
+    listEl.innerHTML = "";
+    if (cntEl) cntEl.textContent = "";
+    return;
+  }
+  wrap.style.display = "block";
+  if (cntEl) cntEl.textContent = ` (${docs.length})`;
+  listEl.innerHTML = docs.map(d => {
+    const scanBtn = d.aid
+      ? `<button type="button" class="insp-doc-btn" onclick="openPhotoModal('${d.aid}', 'orig')">${tr(d.isDoc ? "Открыть расшифровку" : "Скан и разбор")}${d.pagesCount > 1 ? ` (${d.pagesCount})` : ""} 🔍</button>`
+      : "";
+    const extLinks = (d.links || []).map(l =>
+      `<a class="res-link" href="${escHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escHtml(l.label)} ↗</a>`
+    ).join("");
+    return `
+      <div class="insp-doc-card">
+        <div class="insp-doc-head">
+          <div class="insp-doc-title">${escHtml(d.title)}</div>
+        </div>
+        <div class="insp-doc-meta">
+          <span class="badge b-archival" style="font-size:0.68rem;padding:1px 6px;margin-right:4px">${escHtml(d.badge)}</span>
+          ${d.date ? `<span>${escHtml(trDate(d.date))}</span>` : ""}
+          ${d.meta ? `<div style="margin-top:3px"><span class="code">${escHtml(d.meta)}</span></div>` : ""}
+        </div>
+        ${d.desc ? `<div class="insp-doc-desc">${escHtml(d.desc)}</div>` : ""}
+        <div class="insp-doc-links">${scanBtn}${extLinks}</div>
+      </div>`;
+  }).join("");
+  linkPeople(listEl);
+}
+
+const BRANCH_LABELS = {
+  bloshchitsyn: "Блощицын / Глинка / Яшин",
+  grechushnikov: "Гречушников",
+  bespalov: "Беспалов / Денягин",
+  sopilkin: "Сопилкин / Мешков / Фролов",
+  shamchinsky: "Шамчинский / Громов / Ноздрин",
+  other: "Other / Connected"
+};
+
+function focusPlaceFromStory(placeId) {
+  const sEl = document.getElementById("map-search");
+  const bEl = document.getElementById("map-branch");
+  const eEl = document.getElementById("map-etype");
+  const hEl = document.getElementById("map-hist");
+  if (sEl) sEl.value = "";
+  if (bEl) bEl.value = "all";
+  if (eEl) eEl.value = "all";
+  if (hEl) hEl.checked = true;
+  switchTab("map");
+  setTimeout(() => focusPlaceOnMap(placeId), 120);
+}
+
+function getFilteredStories() {
+  if (typeof TREE_STORIES === "undefined") return [];
+  const q = (document.getElementById("story-search")?.value || "").trim().toLowerCase();
+  const br = document.getElementById("story-branch")?.value || "all";
+  const onlyKm = document.getElementById("story-only-km")?.checked || false;
+  return Object.values(TREE_STORIES).filter(s => {
+    if (br !== "all" && (s.branch || "other") !== br) return false;
+    if (onlyKm && !(s.totalKm > 0)) return false;
+    if (q) {
+      const hay = [
+        s.id, s.name, s.dates, s.birthPlace, s.deathPlace,
+        s.anchor?.title || "",
+        ...(s.background || []),
+        ...(s.notes || []),
+        ...(s.auditNotes || []),
+        ...(s.findings || []).map(f => `${f.title} ${f.target} ${f.source} ${f.note}`),
+        ...(s.extLinks || []).map(l => `${l.label} ${l.url}`)
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => a.id.localeCompare(b.id));
+}
+
+function populateStorySelect(preferId) {
+  const sel = document.getElementById("story-select");
+  if (!sel || typeof TREE_STORIES === "undefined") return;
+  const list = getFilteredStories();
+  const total = Object.keys(TREE_STORIES).length;
+  const countEl = document.getElementById("story-count");
+  if (countEl) countEl.textContent = tr("Stories: {n} / {total}", { n: list.length, total });
+
+  const prevVal = preferId || sel.value;
+  sel.innerHTML = "";
+  list.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s.id;
+    const dStr = s.dates && s.dates !== "?" ? ` (${trDate(s.dates)})` : "";
+    const kmStr = s.totalKm > 0 ? ` · ${s.totalKm} ${tr("км")}` : "";
+    o.textContent = `${s.id} — ${s.name}${dStr}${kmStr}`;
+    sel.appendChild(o);
+  });
+
+  if (list.length === 0) {
+    renderStory(null);
+    return;
+  }
+  const hasPrev = list.some(s => s.id === prevVal);
+  sel.value = hasPrev ? prevVal : (list.some(s => s.id === "I0022") && !preferId ? "I0022" : list[0].id);
+  renderStory(sel.value);
+}
+
+function openStoryTab(pid) {
+  if (typeof TREE_STORIES === "undefined" || !TREE_STORIES[pid]) return;
+  const sel = document.getElementById("story-select");
+  const curHas = sel && Array.from(sel.options).some(o => o.value === pid);
+  if (!curHas) {
+    const sEl = document.getElementById("story-search");
+    const bEl = document.getElementById("story-branch");
+    const kEl = document.getElementById("story-only-km");
+    if (sEl) sEl.value = "";
+    if (bEl) bEl.value = "all";
+    if (kEl) kEl.checked = false;
+  }
+  populateStorySelect(pid);
+  switchTab("stories");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function initStories() {
+  if (typeof TREE_STORIES === "undefined") return;
+  const sel = document.getElementById("story-select");
+  const sEl = document.getElementById("story-search");
+  const bEl = document.getElementById("story-branch");
+  const kEl = document.getElementById("story-only-km");
+  const prevBtn = document.getElementById("story-prev");
+  const nextBtn = document.getElementById("story-next");
+
+  populateStorySelect("I0022");
+  if (sel) sel.addEventListener("change", () => renderStory(sel.value));
+  if (sEl) sEl.addEventListener("input", () => populateStorySelect(sel?.value));
+  if (bEl) bEl.addEventListener("change", () => populateStorySelect(sel?.value));
+  if (kEl) kEl.addEventListener("change", () => populateStorySelect(sel?.value));
+  if (prevBtn) prevBtn.addEventListener("click", () => {
+    if (!sel || sel.selectedIndex <= 0) return;
+    sel.selectedIndex -= 1;
+    renderStory(sel.value);
+  });
+  if (nextBtn) nextBtn.addEventListener("click", () => {
+    if (!sel || sel.selectedIndex < 0 || sel.selectedIndex >= sel.options.length - 1) return;
+    sel.selectedIndex += 1;
+    renderStory(sel.value);
+  });
+}
+
+function renderStory(pid) {
+  const el = document.getElementById("story-content");
+  const sel = document.getElementById("story-select");
+  const prevBtn = document.getElementById("story-prev");
+  const nextBtn = document.getElementById("story-next");
+  if (!el) return;
+  if (prevBtn && sel) prevBtn.disabled = sel.selectedIndex <= 0;
+  if (nextBtn && sel) nextBtn.disabled = sel.selectedIndex < 0 || sel.selectedIndex >= sel.options.length - 1;
+
+  if (!pid || typeof TREE_STORIES === "undefined" || !TREE_STORIES[pid]) {
+    el.innerHTML = `<div class="card"><p style="color:var(--muted)">${tr("Нет персон, подходящих под текущий фильтр.")}</p></div>`;
+    return;
+  }
+  const s = TREE_STORIES[pid];
+  const tp = (typeof TREE_PERSONS !== "undefined") ? TREE_PERSONS[pid] : null;
+  const hasInv = (typeof INVESTIGATIONS !== "undefined") && !!INVESTIGATIONS[pid];
+  const brLbl = tr(BRANCH_LABELS[s.branch] || "") || s.branch || "—";
+  const brCol = (typeof BRANCH_COLORS !== "undefined" && BRANCH_COLORS[s.branch]) || "#94a3b8";
+
+  const relLabel = { Birth: "birth child", Stepchild: "stepchild" };
+  const chipHtml = (list, labelKey) => (list || []).map(item => `
+    <span class="story-chip" onclick="openStoryTab('${item.id}')" title="${tr("Открыть историю {id}", { id: item.id })}">
+      <span class="code">${item.id}</span>
+      <span>${escHtml(item.name)}</span>
+      ${item[labelKey] ? `<span style="color:var(--muted);font-size:0.74rem">(${escHtml(tr(relLabel[item[labelKey]] || item[labelKey]))})</span>` : ""}
+    </span>
+  `).join("");
+
+  const familyHtml = (s.parents?.length || s.spouses?.length || s.children?.length) ? `
+    <div class="card" style="margin-bottom:16px">
+      <h3>${tr("Семейные связи в древе")}</h3>
+      ${s.parents?.length ? `<div style="margin-bottom:8px"><div class="insp-label">${tr("Родители")}</div>${chipHtml(s.parents, "role")}</div>` : ""}
+      ${s.spouses?.length ? `<div style="margin-bottom:8px"><div class="insp-label">${tr("Супруги")}</div>${chipHtml(s.spouses, "")}</div>` : ""}
+      ${s.children?.length ? `<div><div class="insp-label">${tr("Дети")} (${s.children.length})</div>${chipHtml(s.children, "rel")}</div>` : ""}
+    </div>` : "";
+
+  const geoLegsHtml = (s.geoLegs && s.geoLegs.length) ? `
+    <div class="table-wrap" style="margin-top:10px;margin-bottom:12px">
+      <table>
+        <thead>
+          <tr><th>${tr("Дата / период")}</th><th>${tr("Тип маршрута")}</th><th>${tr("Откуда")}</th><th>${tr("Куда")}</th><th style="text-align:right">${tr("Км")}</th><th>${tr("Направление")}</th><th>OSM</th></tr>
+        </thead>
+        <tbody>
+          ${s.geoLegs.map(leg => `<tr>
+            <td style="white-space:nowrap;font-weight:600;color:var(--muted)">${escHtml(trDate(leg.date) || "—")}</td>
+            <td style="white-space:nowrap;font-weight:600">${escHtml(tr(leg.kind))}${leg.isPotential ? ' <span class="badge b-archival" style="font-size:0.68rem">${tr("потенц.")}</span>' : ""}</td>
+            <td>${escHtml(leg.from)}</td>
+            <td>${escHtml(leg.to)}</td>
+            <td style="text-align:right;font-weight:700;color:var(--accent);white-space:nowrap">${leg.km} ${tr("км")}</td>
+            <td style="white-space:nowrap;color:var(--muted)">${escHtml(tr(leg.direction))}</td>
+            <td style="white-space:nowrap">
+              <a class="res-link" href="${leg.fromOsm}" target="_blank" rel="noopener noreferrer">${tr("Старт")} ↗</a> →
+              <a class="res-link" href="${leg.toOsm}" target="_blank" rel="noopener noreferrer">${tr("Финиш")} ↗</a>
+            </td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : `<p style="color:var(--muted);font-size:0.86rem">${tr("Межрегиональные перемещения с разными координатами по истории персоны не зафиксированы (данные сосредоточены в одной точке / без точных координат).")}</p>`;
+
+  const childLegsHtml = (s.childLegs && s.childLegs.length) ? `
+    <div class="insp-label" style="margin-top:12px">${tr("Следующее поколение: места рождения и маршруты детей")}</div>
+    <div class="table-wrap" style="margin-top:6px;margin-bottom:12px">
+      <table>
+        <thead>
+          <tr><th>${tr("Дата")}</th><th>${tr("Ребёнок")}</th><th>${tr("Место родителя")}</th><th>${tr("Маршрут ребёнка")}</th><th style="text-align:right">${tr("Сдвиг при рождении")}</th><th>OSM</th></tr>
+        </thead>
+        <tbody>
+          ${s.childLegs.map(cl => `<tr>
+            <td style="white-space:nowrap;color:var(--muted);font-weight:600">${escHtml(trDate(cl.date) || "—")}</td>
+            <td style="white-space:nowrap"><span class="target-link" onclick="openStoryTab('${cl.childId}')">${escHtml(cl.childName)} (${cl.childId})</span></td>
+            <td>${escHtml(cl.from)}</td>
+            <td>${escHtml(cl.to)}</td>
+            <td style="text-align:right;white-space:nowrap;color:var(--muted)"><strong>${cl.km} ${tr("км")}</strong> (${escHtml(tr(cl.direction))})</td>
+            <td style="white-space:nowrap">
+              <a class="res-link" href="${cl.fromOsm}" target="_blank" rel="noopener noreferrer">${tr("Старт")} ↗</a> →
+              <a class="res-link" href="${cl.toOsm}" target="_blank" rel="noopener noreferrer">${tr("Финиш")} ↗</a>
+            </td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : "";
+
+  const parishesHtml = (s.parishes && s.parishes.length) ? `
+    <div class="insp-label" style="margin-top:10px">${tr("Ближайшие исторические приходы, архивы и опорные пункты (по геодезической прямой)")}</div>
+    <ul style="margin:6px 0 0;padding-left:18px;font-size:0.85rem">
+      ${s.parishes.map(pr => `<li style="margin-bottom:4px">
+        <a href="${pr.osmUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${escHtml(pr.title)}</a>
+        — <strong>${pr.km} ${tr("км")}</strong> <span style="color:var(--muted)">(${escHtml(tr(pr.direction))})</span>
+      </li>`).join("")}
+    </ul>` : "";
+
+  const bgHtml = (s.background?.length || s.notes?.length || s.auditNotes?.length) ? `
+    <div class="card" style="margin-bottom:16px">
+      <h3>${tr("Исторический контекст, эпоха и заметки")}</h3>
+      ${s.background?.length ? `<ul style="margin:0 0 10px;padding-left:18px;font-size:0.87rem">${s.background.map(b => `<li style="margin-bottom:6px">${mdInline(b)}</li>`).join("")}</ul>` : ""}
+      ${s.notes?.length ? `<div class="insp-label" style="margin-top:10px">${tr("Записи из базы данных (Notes)")}</div><ul style="margin:6px 0 10px;padding-left:18px;font-size:0.85rem;color:#cbd5e1">${s.notes.map(n => `<li style="margin-bottom:6px">${mdInline(n)}</li>`).join("")}</ul>` : ""}
+      ${s.auditNotes?.length ? `<div class="insp-label" style="margin-top:10px">${tr("Данные архивного и возрастного аудита")}</div><ul style="margin:6px 0 0;padding-left:18px;font-size:0.85rem;color:#cbd5e1">${s.auditNotes.map(n => `<li style="margin-bottom:5px">${mdInline(n)}</li>`).join("")}</ul>` : ""}
+    </div>` : "";
+
+  const mediaHtml = (s.artifacts?.length || s.dossier) ? `
+    <div class="card" style="margin-bottom:16px">
+      <h3>${tr("Фотоартефакты и архивное досье")}</h3>
+      ${s.dossier ? `<p style="margin:0 0 10px;font-size:0.86rem">${tr("Подробное досье")}: <a href="${s.dossier}" style="color:var(--accent)">${escHtml(s.dossier)}</a> ${hasInv ? `· <button onclick="openInvestigationTab('${s.id}')" style="margin-left:6px;font-size:0.76rem;padding:3px 9px">${tr("Открыть во вкладке Investigations")}</button>` : ""}</p>` : ""}
+      ${s.artifacts?.length ? `<div class="story-grid">${s.artifacts.map(a => {
+        const enh = a.restored_file || a.colorized_file;
+        const enhLabel = tr(a.restored_file ? "Отреставрированная / улучшенная версия" : "Цветная и улучшенная версия");
+        const isDoc = a.type === "document";
+        return `
+        <div class="story-stat">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+            <div style="font-weight:600">${escHtml(a.id)}: ${escHtml(a.title)}</div>
+            <button type="button" onclick="openPhotoModal('${a.id}', '${enh ? "enh" : "orig"}')" style="font-size:0.72rem;padding:2px 7px;white-space:nowrap;border-color:var(--accent);color:var(--accent)">${tr(isDoc ? "Открыть расшифровку" : "История фото")} 🔍</button>
+          </div>
+          ${a.doc_category ? `<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge b-archival">${escHtml(a.doc_category)}</span>${a.source_url ? `<a href="${a.source_url}" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem;color:var(--accent)">${tr("Оригинал в архиве")} ↗</a>` : ""}</div>` : ""}
+          ${a.note ? `<div style="color:var(--muted);font-size:0.78rem;margin-top:3px">${escHtml(a.note)}</div>` : ""}
+          <div style="display:grid;grid-template-columns:${enh ? "1fr 1fr" : "1fr"};gap:8px;margin-top:6px">
+            <div>
+              ${enh ? `<div class="insp-label" style="margin-bottom:2px">${tr("Оригинал")}</div>` : ""}
+              <img class="story-thumb photo-clickable" style="${isDoc ? "object-position:top center" : ""}" onclick="openPhotoModal('${a.id}', 'orig')" src="${a.file}" alt="${escHtml(a.title)}" title="${tr(isDoc ? "Расшифровка и разбор документа" : "Нажмите на фото, чтобы открыть разбор деталей и историю снимка")}" loading="lazy">
+            </div>
+            ${enh ? `<div>
+              <div class="insp-label" style="margin-bottom:2px">${enhLabel}</div>
+              <img class="story-thumb photo-clickable" onclick="openPhotoModal('${a.id}', 'enh')" src="${enh}" alt="${escHtml(a.title)} (${enhLabel})" title="${tr("Нажмите на фото, чтобы открыть разбор деталей и историю снимка")}" loading="lazy">
+            </div>` : ""}
+          </div>
+        </div>`;
+      }).join("")}</div>` : ""}
+    </div>` : "";
+
+  const linksHtml = (s.extLinks && s.extLinks.length) ? `
+    <div class="card" style="margin-bottom:16px">
+      <h3>${tr("Архивные первоисточники и внешние ссылки")} (${s.extLinks.length})</h3>
+      <ul style="margin:6px 0 0;padding-left:18px;font-size:0.85rem">
+        ${s.extLinks.map(l => `<li style="margin-bottom:5px"><a href="${l.url}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${escHtml(tr(l.label))} ↗</a> <span style="color:var(--muted);font-size:0.76rem">${escHtml(l.url)}</span></li>`).join("")}
+      </ul>
+    </div>` : "";
+
+  const findingsHtml = (s.findings && s.findings.length) ? `
+    <div class="card" style="margin-bottom:16px">
+      <h3>${tr("Связанные находки исследования и проверки древа")} (${s.findings.length})</h3>
+      <ul style="margin:6px 0 0;padding-left:18px;font-size:0.85rem">
+        ${s.findings.map(f => {
+          const pn = parseInt(String(f.prob || "").replace(/\D+/g, ""), 10);
+          const pcls = !isNaN(pn) ? confClass(pn) : "c-med";
+          return `<li style="margin-bottom:7px">
+          <span class="conf-pill ${pcls}">${mdInline(f.prob || "—")}</span>
+          ${mdInline(f.title)}
+          <span style="color:var(--muted)">(${mdInline(f.source)}; ${tr("цель")}: ${mdInline(f.target)})</span>
+          ${f.note ? ` — ${mdInline(f.note)}` : ""}
+        </li>`;
+        }).join("")}
+      </ul>
+    </div>` : "";
+
+  const conf = (typeof TREE_PERSONS !== "undefined" && TREE_PERSONS[s.id]) ? getConf(s.id) : (typeof s.confidence === "number" ? s.confidence : 75);
+  const confReason = ((typeof TREE_PERSONS !== "undefined" && TREE_PERSONS[s.id]) ? getReason(s.id) : "") || s.confidenceReason || "";
+
+  el.innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
+        <div>
+          <h3 style="border:none;margin:0;padding:0;font-size:1.15rem">
+            <span class="map-dot" style="background:${brCol}"></span>
+            ${escHtml(s.name)} <span class="code">${s.id}</span>
+          </h3>
+          <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:0.83rem;color:var(--muted)">
+            <span class="badge b-archival">${escHtml(brLbl)}</span>
+            ${tp ? `<span>${tr("Пол")}: ${escHtml(trGender(tp.gender))}</span>` : ""}
+            <span>${tr("Годы жизни")}: <strong>${escHtml(trDate(s.dates) || "—")}</strong></span>
+            <span>${tr("Суммарный маршрут")}: <strong style="color:var(--accent)">${s.totalKm} ${tr("км")}</strong></span>
+            <span class="conf-pill ${confClass(conf)}" title="${escHtml(confReason)}">${tr("Уверенность в древе")}: ${conf}%</span>
+          </div>
+          ${conf < 100
+            ? `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:0.81rem;line-height:1.35"><strong style="color:#fbbf24">${tr("Почему ниже 100%:")}</strong> ${mdInline(confReason || tr("В БД не заполнены все даты, места или первоисточники."))}</div>`
+            : `<div style="margin-top:8px;padding:6px 10px;border-radius:8px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.08);font-size:0.8rem;color:#86efac"><strong>100%:</strong> ${mdInline(confReason || tr("Полностью подтверждённый факт."))}</div>`}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button onclick="jumpToTreePerson('${s.id}')">${tr("View in Tree")}</button>
+          ${hasInv ? `<button onclick="openInvestigationTab('${s.id}')" style="border-color:var(--accent);color:var(--accent)">${tr("Open Investigation")}</button>` : ""}
+          ${s.anchor?.id ? `<button onclick="focusPlaceFromStory('${s.anchor.id}')" style="border-color:var(--green);color:var(--green)">${tr("View on OSM Map")}</button>` : ""}
+        </div>
+      </div>
+
+      <div class="story-grid">
+        <div class="story-stat">
+          <div class="insp-label">${tr("Место рождения")}</div>
+          <div>${escHtml(s.birthPlace || tr("не указано"))}</div>
+        </div>
+        <div class="story-stat">
+          <div class="insp-label">${tr("Место смерти")}</div>
+          <div>${escHtml(s.deathPlace || tr("не указано"))}</div>
+        </div>
+        <div class="story-stat">
+          <div class="insp-label">${tr("Географический якорь")} (${escHtml(trAnchor(s.anchorSource))})</div>
+          ${s.anchor ? `<div><a href="${s.anchor.osmUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${escHtml(s.anchor.title)}</a> <span class="code">${s.anchor.lat.toFixed(4)}, ${s.anchor.lon.toFixed(4)}</span></div>` : `<div style="color:var(--muted)">${tr("Координаты не привязаны")}</div>`}
+        </div>
+      </div>
+    </div>
+
+    ${historyCard(pid)}
+    ${familyHtml}
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>${tr("География, миграции и расстояния (сумма прямых плеч: ~{km} км)", { km: s.totalKm })}</h3>
+      ${geoLegsHtml}
+      ${childLegsHtml}
+      ${parishesHtml}
+    </div>
+
+    ${bgHtml}
+    ${mediaHtml}
+    ${linksHtml}
+    ${findingsHtml}
+  `;
+  linkPeople(el);
+  linkHistory(el, [pid]);
+}
+
+// ---- Photo Stories & Archival Documents Lightbox & Gallery ----
+let currentPhotoModalId = null;
+let currentPhotoModalMode = "enh";
+let currentPhotoModalPageIdx = 0;
+
+function getPhotoEraBucket(a) {
+  const txt = `${a.id} ${a.date || ""} ${a.era || ""}`.toLowerCase();
+  if (/1905|1914|1915|1916|1917|1918|1919|1929|1930|импер|первая мировая|пмв|нэп/.test(txt)) return "pre1935";
+  if (/1940|1941|1942|1943|1944|1945|1946|1947|1948|1950|1952|1953|1955|1958|1959|1960|1961|войн|отечеств/.test(txt)) return "war1950";
+  return "late1960s";
+}
+
+function getFilteredArtifacts() {
+  if (typeof ARTIFACTS === "undefined") return [];
+  const q = (document.getElementById("photo-search")?.value || "").trim().toLowerCase();
+  const flt = document.getElementById("photo-filter")?.value || "all";
+  return ARTIFACTS.filter(a => {
+    const isDoc = a.type === "document";
+    if (flt === "photos" && isDoc) return false;
+    if (flt === "documents" && !isDoc) return false;
+    if (flt === "gwar" && !(isDoc && ((a.source_url || "").includes("gwar") || (a.doc_category || "").includes("ПМВ")))) return false;
+    if (flt === "wwii" && !(isDoc && /ВОВ|ЦАМО|ОБД|Подвиг/.test(`${a.doc_category || ""} ${a.source_archive || ""}`))) return false;
+    if (flt === "colorized" && !(a.colorized_file || a.restored_file)) return false;
+    if (["pre1935", "war1950", "late1960s"].includes(flt) && getPhotoEraBucket(a) !== flt) return false;
+    if (q) {
+      const hay = [
+        a.id, a.title, a.era || "", a.date || "", a.location || "", a.place_title || "", a.place_context || "",
+        a.doc_category || "", a.source_archive || "", a.archive_ref || "", a.source_url || "",
+        ...(a.transcription || []),
+        ...(a.people || []).map(pp => `${pp.id} ${pp.name} ${pp.note}`),
+        ...(a.details || []).map(d => `${d.part} ${d.observation} ${d.meaning}`),
+        ...(a.historical_significance || []),
+        ...(a.visual_notes || [])
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderPhotoGallery() {
+  const el = document.getElementById("photo-gallery");
+  const countEl = document.getElementById("photo-count");
+  if (!el || typeof ARTIFACTS === "undefined") return;
+  const list = getFilteredArtifacts();
+  if (countEl) countEl.textContent = tr("Photos: {n} / {total}", { n: list.length, total: ARTIFACTS.length });
+  if (!list.length) {
+    el.innerHTML = `<div class="card" style="grid-column:1/-1;color:var(--muted)">${tr("Нет фотографий, подходящих под фильтр.")}</div>`;
+    return;
+  }
+  el.innerHTML = list.map(a => {
+    const isDoc = a.type === "document";
+    const enh = a.restored_file || a.colorized_file;
+    const preview = enh || a.file;
+    const pplStr = (a.people || []).map(pp => pp.name).slice(0, 3).join(", ") + ((a.people || []).length > 3 ? ` +${a.people.length - 3}` : "");
+    const detCount = (a.details || []).length || (a.visual_notes || []).length;
+    const pgCount = (a.pages || []).length;
+    return `
+      <div class="photo-card">
+        <img class="photo-card-thumb photo-clickable" style="${isDoc ? "object-position:top center" : ""}" onclick="openPhotoModal('${a.id}', '${enh ? "enh" : "orig"}')" src="${preview}" alt="${escHtml(a.title)}" loading="lazy" title="${tr(isDoc ? "Открыть документ и расшифровку" : "Нажмите, чтобы открыть полную историю снимка")}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="code">${escHtml(a.id)}</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            ${isDoc
+              ? `<span class="badge b-applied">${escHtml(a.doc_category || tr("Архивный документ"))}</span>${pgCount > 1 ? `<span class="badge b-rose">${tr("Листов: {n}", { n: pgCount })}</span>` : ""}`
+              : `${enh ? `<span class="badge b-applied">${tr("Цветная / улучш.")}</span>` : `<span class="badge b-archival">${tr("Архивный ч/б")}</span>`}<span class="badge b-rose">${tr("Деталей: {n}", { n: detCount })}</span>`}
+          </div>
+        </div>
+        <div style="font-weight:700;font-size:0.93rem;line-height:1.3">${escHtml(a.title)}</div>
+        <div style="font-size:0.78rem;color:var(--muted)">
+          <div><strong>${tr("Дата")}:</strong> ${escHtml(a.date || "—")}</div>
+          <div><strong>${tr("Место")}:</strong> ${escHtml(a.place_title || a.location || "—")}</div>
+          ${a.archive_ref ? `<div><strong>${tr("Архивный шифр")}:</strong> ${escHtml(a.archive_ref)}</div>` : ""}
+          <div><strong>${tr(isDoc ? "Персоны в документе" : "В кадре")}:</strong> ${escHtml(pplStr || "—")}</div>
+        </div>
+        <div style="margin-top:auto;padding-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" onclick="openPhotoModal('${a.id}', '${enh ? "enh" : "orig"}')" style="flex:1;border-color:var(--accent);color:var(--accent)">${tr(isDoc ? "Открыть расшифровку" : "Открыть историю фото")} 🔍</button>
+          ${a.source_url ? `<a class="res-link" href="${a.source_url}" target="_blank" rel="noopener noreferrer" style="padding:6px 8px;font-size:0.76rem" title="${tr("Оригинал в архиве")}">Архив ↗</a>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+  linkPeople(el);
+}
+
+function initPhotoGallery() {
+  if (typeof ARTIFACTS === "undefined") return;
+  const sEl = document.getElementById("photo-search");
+  const fEl = document.getElementById("photo-filter");
+  const modal = document.getElementById("photo-modal");
+  if (sEl) sEl.addEventListener("input", renderPhotoGallery);
+  if (fEl) fEl.addEventListener("change", renderPhotoGallery);
+  if (modal) modal.addEventListener("click", closePhotoModal);
+  renderPhotoGallery();
+}
+
+document.addEventListener("keydown", e => {
+  const modal = document.getElementById("photo-modal");
+  if (!modal || !modal.classList.contains("open")) return;
+  if (e.key === "Escape") closePhotoModal();
+  if (e.key === "ArrowLeft") stepPhotoModal(-1);
+  if (e.key === "ArrowRight") stepPhotoModal(1);
+});
+
+function openPhotoModal(aid, preferredMode, pageIdx) {
+  if (typeof ARTIFACTS === "undefined") return;
+  const a = ARTIFACTS.find(x => x.id === aid);
+  if (!a) return;
+  const enh = a.restored_file || a.colorized_file;
+  currentPhotoModalId = aid;
+  currentPhotoModalPageIdx = pageIdx || 0;
+  if (preferredMode === "enh" || preferredMode === "orig" || preferredMode === "split") {
+    currentPhotoModalMode = (preferredMode === "enh" && !enh) ? "orig" : preferredMode;
+  } else {
+    currentPhotoModalMode = enh ? "enh" : "orig";
+  }
+  renderPhotoModal();
+  const modal = document.getElementById("photo-modal");
+  if (modal) {
+    modal.classList.add("open");
+    modal.scrollTop = 0;
+  }
+}
+
+function setPhotoModalPage(idx) {
+  currentPhotoModalPageIdx = idx;
+  currentPhotoModalMode = "orig";
+  renderPhotoModal();
+}
+
+function closePhotoModal() {
+  const modal = document.getElementById("photo-modal");
+  if (modal) modal.classList.remove("open");
+}
+
+function stepPhotoModal(delta) {
+  if (!currentPhotoModalId || typeof ARTIFACTS === "undefined") return;
+  const idx = ARTIFACTS.findIndex(x => x.id === currentPhotoModalId);
+  if (idx < 0) return;
+  const nextIdx = (idx + delta + ARTIFACTS.length) % ARTIFACTS.length;
+  openPhotoModal(ARTIFACTS[nextIdx].id);
+}
+
+function setPhotoModalMode(mode) {
+  currentPhotoModalMode = mode;
+  renderPhotoModal();
+}
+
+function jumpFromPhotoModal(action, targetId) {
+  closePhotoModal();
+  if (action === "story") openStoryTab(targetId);
+  else if (action === "tree") jumpToTreePerson(targetId);
+  else if (action === "inv") openInvestigationTab(targetId);
+  else if (action === "map") focusPlaceFromStory(targetId);
+}
+
+function renderPhotoModal() {
+  const body = document.getElementById("photo-modal-body");
+  if (!body || !currentPhotoModalId || typeof ARTIFACTS === "undefined") return;
+  const a = ARTIFACTS.find(x => x.id === currentPhotoModalId);
+  if (!a) return;
+  const isDoc = a.type === "document";
+  const pages = (a.pages && a.pages.length) ? a.pages : [];
+  const activePage = pages[currentPhotoModalPageIdx] || null;
+  const enh = a.restored_file || a.colorized_file;
+  const idx = ARTIFACTS.findIndex(x => x.id === a.id);
+  const mode = (currentPhotoModalMode === "enh" || currentPhotoModalMode === "split") && !enh ? "orig" : currentPhotoModalMode;
+
+  let imgHtml = "";
+  let activeFileHref = a.file;
+  if (mode === "split" && enh) {
+    imgHtml = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <div class="insp-label" style="margin-bottom:4px">${tr("Оригинал")}</div>
+          <a href="${a.file}" target="_blank" rel="noopener noreferrer"><img class="photo-modal-img" src="${a.file}" alt="${escHtml(a.title)}"></a>
+        </div>
+        <div>
+          <div class="insp-label" style="margin-bottom:4px">${tr(a.restored_file ? "Реставрация" : "Цветная и улучш.")}</div>
+          <a href="${enh}" target="_blank" rel="noopener noreferrer"><img class="photo-modal-img" src="${enh}" alt="${escHtml(a.title)}"></a>
+        </div>
+      </div>`;
+  } else {
+    const activeSrc = (mode === "enh" && enh) ? enh : (activePage ? activePage.file : a.file);
+    activeFileHref = activeSrc;
+    imgHtml = `<a href="${activeSrc}" target="_blank" rel="noopener noreferrer" title="${tr("Открыть оригинал файла в полном размере")}"><img class="photo-modal-img" src="${activeSrc}" alt="${escHtml(a.title)}"></a>`;
+  }
+
+  const pageSwitcher = (pages.length > 1)
+    ? `<div class="btn-group" style="margin-bottom:8px;flex-wrap:wrap">
+        ${pages.map((pg, i) => `<button type="button" class="${currentPhotoModalPageIdx === i ? "active" : ""}" onclick="setPhotoModalPage(${i})">${tr("Скан {n}", { n: i + 1 })}${pg.label ? `: ${escHtml(pg.label)}` : ""}</button>`).join("")}
+      </div>`
+    : "";
+
+  const peopleHtml = (a.people || []).map(pp => {
+    const hasPid = pp.id && /^I\d+$/.test(pp.id);
+    const hasInv = hasPid && typeof INVESTIGATIONS !== "undefined" && !!INVESTIGATIONS[pp.id];
+    return `
+      <div class="detail-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <strong>№${escHtml(pp.pos || "?")}</strong> · <strong>${escHtml(pp.name)}</strong> ${hasPid ? `<span class="code">${pp.id}</span>` : ""}
+          ${pp.note ? `<div style="color:var(--muted);font-size:0.78rem;margin-top:2px">${mdInline(pp.note)}</div>` : ""}
+        </div>
+        ${hasPid ? `<div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button type="button" onclick="jumpFromPhotoModal('story','${pp.id}')" style="font-size:0.72rem;padding:3px 7px;border-color:var(--green);color:var(--green)">${tr("История")}</button>
+          <button type="button" onclick="jumpFromPhotoModal('tree','${pp.id}')" style="font-size:0.72rem;padding:3px 7px">${tr("Дерево")}</button>
+          ${hasInv ? `<button type="button" onclick="jumpFromPhotoModal('inv','${pp.id}')" style="font-size:0.72rem;padding:3px 7px;border-color:var(--accent);color:var(--accent)">${tr("Досье")}</button>` : ""}
+        </div>` : ""}
+      </div>`;
+  }).join("");
+
+  const transcriptionHtml = (a.transcription && a.transcription.length)
+    ? `<div class="insp-label" style="margin-bottom:6px">${tr("Полная расшифровка документа")}</div>
+       <div class="detail-card" style="border-color:rgba(56,189,248,0.35);line-height:1.48">
+         ${a.transcription.map(line => line.startsWith("===")
+           ? `<div style="font-weight:700;color:var(--accent);margin-top:7px;margin-bottom:3px">${escHtml(line.replace(/=/g, "").trim())}</div>`
+           : `<div style="margin-bottom:3px">• ${mdInline(line)}</div>`
+         ).join("")}
+       </div>`
+    : "";
+
+  const detailsList = (a.details && a.details.length)
+    ? a.details.map(d => `
+        <div class="detail-card">
+          <div style="font-weight:700;color:var(--accent);margin-bottom:3px">${mdInline(d.part)}</div>
+          <div style="margin-bottom:4px"><strong style="color:var(--muted)">${tr("Что видно")}:</strong> ${mdInline(d.observation)}</div>
+          <div style="color:#e2e8f0"><strong style="color:var(--green)">${tr("Значение и интерпретация")}:</strong> ${mdInline(d.meaning)}</div>
+        </div>`).join("")
+    : (a.visual_notes || []).map(vn => `<div class="detail-card">${mdInline(vn)}</div>`).join("");
+
+  const relatedLinksHtml = (a.related_urls && a.related_urls.length)
+    ? `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+         ${a.related_urls.map(u => `<a class="res-link" href="${u.url}" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;padding:3px 8px">${escHtml(u.label || u.url)} ↗</a>`).join("")}
+       </div>`
+    : "";
+
+  const sigHtml = (a.historical_significance && a.historical_significance.length)
+    ? `<ul style="margin:6px 0 0;padding-left:18px;font-size:0.86rem;color:#e2e8f0">${a.historical_significance.map(hs => `<li style="margin-bottom:6px">${mdInline(hs)}</li>`).join("")}</ul>`
+    : "";
+
+  const oqHtml = (a.open_questions && a.open_questions.length)
+    ? `<div style="margin-top:12px"><div class="insp-label">${tr("Что ещё можно уточнить")}</div><ul style="margin:5px 0 0;padding-left:18px;font-size:0.83rem;color:var(--muted)">${a.open_questions.map(q => `<li style="margin-bottom:4px">${mdInline(q)}</li>`).join("")}</ul></div>`
+    : "";
+
+  body.innerHTML = `
+    <div class="photo-modal-head">
+      <div>
+        <h2 id="photo-modal-title" style="margin:0;font-size:1.18rem">
+          <span class="code">${escHtml(a.id)}</span> ${escHtml(a.title)}
+        </h2>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:4px">
+          ${a.doc_category ? `<span class="badge b-applied">${escHtml(a.doc_category)}</span> · ` : ""}
+          ${a.era ? `<span class="badge b-archival">${escHtml(a.era)}</span> · ` : ""}
+          <span>${tr("Снимок {n} из {total}", { n: idx + 1, total: ARTIFACTS.length })}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+        <button type="button" onclick="stepPhotoModal(-1)">${tr("← Пред.")}</button>
+        <button type="button" onclick="stepPhotoModal(1)">${tr("След. →")}</button>
+        ${a.source_url ? `<a class="res-link" href="${a.source_url}" target="_blank" rel="noopener noreferrer" style="padding:5px 9px;border-color:var(--accent);color:var(--accent)">${tr("Оригинал в архиве")} ↗</a>` : ""}
+        ${a.story_file ? `<a class="res-link" href="${a.story_file}" target="_blank" rel="noopener noreferrer" style="padding:5px 9px">Markdown ↗</a>` : ""}
+        <button type="button" onclick="closePhotoModal()" style="border-color:var(--red);color:#fca5a5">${tr("Закрыть")} ✕</button>
+      </div>
+    </div>
+
+    <div class="photo-modal-grid">
+      <div>
+        ${enh ? `<div class="btn-group" style="margin-bottom:8px">
+          <button type="button" class="${mode === "enh" ? "active" : ""}" onclick="setPhotoModalMode('enh')">${tr(a.restored_file ? "Реставрация" : "Цветная и улучш.")}</button>
+          <button type="button" class="${mode === "orig" ? "active" : ""}" onclick="setPhotoModalMode('orig')">${tr("Оригинал")}</button>
+          <button type="button" class="${mode === "split" ? "active" : ""}" onclick="setPhotoModalMode('split')">${tr("Сравнить рядом")}</button>
+        </div>` : ""}
+        ${pageSwitcher}
+        ${imgHtml}
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;font-size:0.78rem">
+          <a class="res-link" href="${activeFileHref}" target="_blank" rel="noopener noreferrer">${tr("Открыть оригинал JPG")} ↗</a>
+          ${enh ? `<a class="res-link" href="${enh}" target="_blank" rel="noopener noreferrer">${tr("Открыть улучшенную JPG")} ↗</a>` : ""}
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="insp-label" style="margin-bottom:6px">${tr(isDoc ? "Персоны в документе" : "Кто изображён на фотографии")} (${(a.people || []).length})</div>
+          ${peopleHtml}
+        </div>
+      </div>
+
+      <div>
+        <div class="detail-card" style="margin-bottom:12px">
+          <div class="insp-label" style="margin-bottom:4px">${tr("Место съёмки, датировка и исторический фон")}</div>
+          <div style="margin-bottom:4px"><strong>${tr("Датировка")}:</strong> ${escHtml(a.date || "—")}</div>
+          <div style="margin-bottom:6px">
+            <strong>${tr("Место")}:</strong> ${escHtml(a.place_title || a.location || "—")}
+            ${a.osmUrl ? ` · <a href="${a.osmUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">OSM ↗</a>` : ""}
+            ${a.place_id ? ` · <button type="button" onclick="jumpFromPhotoModal('map','${a.place_id}')" style="font-size:0.72rem;padding:2px 7px;border-color:var(--green);color:var(--green)">${tr("На карте")}</button>` : ""}
+          </div>
+          ${a.archive_ref ? `<div style="margin-bottom:6px"><strong>${tr("Архивный шифр")}:</strong> <code>${escHtml(a.archive_ref)}</code></div>` : ""}
+          ${a.place_context ? `<div style="font-size:0.84rem;color:#cbd5e1;line-height:1.45">${mdInline(a.place_context)}</div>` : ""}
+          ${relatedLinksHtml}
+        </div>
+
+        ${transcriptionHtml}
+
+        ${detailsList ? `<div class="insp-label" style="margin-bottom:6px;margin-top:10px">${tr(isDoc ? "Разбор и сверка документа" : "Разбор каждой детали в кадре")}</div>${detailsList}` : ""}
+
+        ${sigHtml ? `<div class="detail-card" style="margin-top:12px;border-color:rgba(56,189,248,0.4)"><div class="insp-label" style="color:var(--accent);margin-bottom:4px">${tr(isDoc ? "Историческое значение для родословной" : "Историческая важность снимка для родословной")}</div>${sigHtml}${oqHtml}</div>` : oqHtml}
+      </div>
+    </div>
+  `;
+  linkPeople(body);
+}
+
+// ---- Families Migration History ----
+let migMap = null;
+let migLayerGroup = null;
+let migMarkersByKey = {};
+
+function getFilteredMigrations() {
+  if (typeof FAMILIES_MIGRATION === "undefined") return [];
+  const side = document.getElementById("mig-side")?.value || "all";
+  return FAMILIES_MIGRATION.filter(f => side === "all" || f.side === side);
+}
+
+function isEarlyHearthWaypoint(wp) {
+  return /очаг|ориентир|зацепка|гипотетич|браку/i.test(wp.kind || "");
+}
+
+function visibleWaypointsForFamily(fam) {
+  const showEarly = document.getElementById("mig-early")?.checked ?? true;
+  if (showEarly) return fam.waypoints || [];
+  const filtered = (fam.waypoints || []).filter(wp => !isEarlyHearthWaypoint(wp));
+  return filtered.length ? filtered : (fam.waypoints || []);
+}
+
+function populateMigrationControls(preferId) {
+  const list = getFilteredMigrations();
+  const sel = document.getElementById("mig-select");
+  const chips = document.getElementById("mig-chips");
+  const countEl = document.getElementById("mig-count");
+  if (!sel || !chips || typeof FAMILIES_MIGRATION === "undefined") return;
+
+  const prev = preferId || sel.value;
+  sel.innerHTML = "";
+  list.forEach(f => {
+    const o = document.createElement("option");
+    o.value = f.id;
+    o.textContent = `${f.title} · ${f.personCount} ${tr("чел.")} · ~${f.totalKm} ${tr("км")}`;
+    sel.appendChild(o);
+  });
+  const activeId = list.some(f => f.id === prev) ? prev : (list[0]?.id || "");
+  if (activeId) sel.value = activeId;
+
+  chips.innerHTML = list.map(f => `
+    <button type="button" class="mig-chip ${f.id === activeId ? "active" : ""}" onclick="selectFamilyMigration('${f.id}')">
+      <span class="map-dot" style="background:${f.color};margin-right:0"></span>
+      <span>${escHtml(f.title.split(" (")[0])}</span>
+      <span style="color:var(--muted);font-size:0.74rem">${f.personCount} · ${f.totalKm} ${tr("км")}</span>
+    </button>
+  `).join("");
+
+  if (countEl) {
+    const totalKmSum = list.reduce((a, b) => a + (b.totalKm || 0), 0).toFixed(0);
+    countEl.textContent = tr("Family lines: {n} · ~{km} km combined paths", { n: list.length, km: totalKmSum });
+  }
+}
+
+function selectFamilyMigration(fid) {
+  populateMigrationControls(fid);
+  renderMigrationDetail();
+  renderMigMapData();
+}
+
+function initMigrations() {
+  if (typeof FAMILIES_MIGRATION === "undefined") return;
+  populateMigrationControls("bloshchitsyn");
+  renderMigrationDetail();
+  const sideEl = document.getElementById("mig-side");
+  const selEl = document.getElementById("mig-select");
+  const modeEl = document.getElementById("mig-mode");
+  const earlyEl = document.getElementById("mig-early");
+  if (sideEl) sideEl.addEventListener("change", () => {
+    populateMigrationControls();
+    renderMigrationDetail();
+    renderMigMapData();
+  });
+  if (selEl) selEl.addEventListener("change", () => selectFamilyMigration(selEl.value));
+  if (modeEl) modeEl.addEventListener("change", renderMigMapData);
+  if (earlyEl) earlyEl.addEventListener("change", () => {
+    renderMigrationDetail();
+    renderMigMapData();
+  });
+}
+
+function initOrRefreshMigMap() {
+  const el = document.getElementById("mig-map");
+  if (!el) return;
+  if (typeof L === "undefined") {
+    el.innerHTML = `<div style="padding:24px;color:var(--muted)">${tr("Leaflet / OpenStreetMap tiles недоступны без сети — используйте ссылки OpenStreetMap и таблицу этапов ниже.")}</div>`;
+    return;
+  }
+  if (!migMap) {
+    migMap = L.map("mig-map", { center: [50.0, 62.0], zoom: 4 });
+    attachBaseMapLayers(migMap);
+    migLayerGroup = L.layerGroup().addTo(migMap);
+    renderMigMapData();
+  }
+  setTimeout(() => migMap.invalidateSize(), 80);
+}
+
+function focusMigWaypoint(fid, step) {
+  const key = `${fid}:${step}`;
+  const m = migMarkersByKey[key];
+  if (m && migMap) {
+    migMap.setView(m.getLatLng(), 7, { animate: true });
+    m.openPopup();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function renderMigMapData() {
+  if (!migMap || !migLayerGroup || typeof FAMILIES_MIGRATION === "undefined") return;
+  migLayerGroup.clearLayers();
+  migMarkersByKey = {};
+
+  const list = getFilteredMigrations();
+  const mode = document.getElementById("mig-mode")?.value || "selected";
+  const activeId = document.getElementById("mig-select")?.value || list[0]?.id;
+  const famsToDraw = mode === "all" ? list : list.filter(f => f.id === activeId);
+  const bounds = [];
+
+  famsToDraw.forEach(fam => {
+    const wps = visibleWaypointsForFamily(fam);
+    for (let i = 0; i < wps.length; i++) {
+      const wp = wps[i];
+      bounds.push([wp.lat, wp.lon]);
+      if (i > 0) {
+        const prev = wps[i - 1];
+        const isSpeculative = isEarlyHearthWaypoint(prev) || isEarlyHearthWaypoint(wp) || /гипотет/i.test(wp.kind || "");
+        L.polyline([[prev.lat, prev.lon], [wp.lat, wp.lon]], {
+          color: fam.color,
+          weight: fam.id === activeId ? 3.5 : 2.2,
+          opacity: fam.id === activeId ? 0.88 : 0.52,
+          dashArray: isSpeculative ? "6, 7" : null
+        }).addTo(migLayerGroup);
+      }
+      const pplHtml = (wp.people_names || []).slice(0, 6).map(pn =>
+        `<a href="#" onclick="openStoryTab('${pn.id}');return false;">${escHtml(pn.name)} (${pn.id})</a>`
+      ).join(", ");
+      const icon = L.divIcon({
+        className: "",
+        html: `<span class="mig-step-badge" style="background:${fam.color}">${wp.step}</span>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+      const marker = L.marker([wp.lat, wp.lon], { icon }).bindPopup(`
+        <div style="min-width:250px;max-width:340px;color:#0f172a;font-size:12px">
+          <div style="font-weight:700;font-size:13px">${escHtml(fam.title)} — ${tr("Этап")} ${wp.step}</div>
+          <div style="color:#475569;margin-top:2px"><strong>${escHtml(trDate(wp.period))}</strong> · ${escHtml(wp.place)}</div>
+          <div style="margin-top:5px">${mdInline(wp.story)}</div>
+          ${pplHtml ? `<div style="margin-top:5px"><strong>${tr("Персоны")}:</strong> ${pplHtml}</div>` : ""}
+          <div style="margin-top:5px;color:#334155"><strong>${tr("Источник")}:</strong> ${mdInline(wp.evidence)}</div>
+          <div style="margin-top:6px"><a href="${wp.osmUrl}" target="_blank" rel="noopener noreferrer">${tr("Открыть в OpenStreetMap")} ↗</a></div>
+        </div>
+      `);
+      marker.addTo(migLayerGroup);
+      migMarkersByKey[`${fam.id}:${wp.step}`] = marker;
+    }
+  });
+
+  if (bounds.length) {
+    migMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 7 });
+  }
+}
+
+function renderMigrationDetail() {
+  const el = document.getElementById("mig-detail");
+  const sel = document.getElementById("mig-select");
+  if (!el || !sel || typeof FAMILIES_MIGRATION === "undefined") return;
+  const fam = FAMILIES_MIGRATION.find(f => f.id === sel.value) || FAMILIES_MIGRATION[0];
+  if (!fam) { el.innerHTML = ""; return; }
+
+  const wps = visibleWaypointsForFamily(fam);
+  const rootChips = (fam.rootPersons || []).map(rp => `
+    <span class="story-chip" onclick="openStoryTab('${rp.id}')" title="${tr("Открыть историю {id}", { id: rp.id })}">
+      <span class="code">${rp.id}</span> <span>${escHtml(rp.name)}</span>
+    </span>
+  `).join("");
+
+  const legsRows = (fam.legs || []).map(lg => `
+    <tr>
+      <td style="white-space:nowrap;font-weight:600">${tr("Этап")} ${lg.fromStep} → ${lg.toStep}</td>
+      <td>${escHtml(lg.from)}</td>
+      <td>${escHtml(lg.to)}</td>
+      <td style="text-align:right;font-weight:700;color:var(--accent);white-space:nowrap">${lg.km} ${tr("км")}</td>
+      <td style="white-space:nowrap;color:var(--muted)">${escHtml(tr(lg.direction))}</td>
+    </tr>
+  `).join("");
+
+  const stepCards = wps.map(wp => {
+    const spec = isEarlyHearthWaypoint(wp);
+    const ppl = (wp.people_names || []).map(pn =>
+      `<span class="target-link" onclick="openStoryTab('${pn.id}')">${escHtml(pn.name)} (${pn.id})</span>`
+    ).join(", ");
+    return `
+      <tr data-people="${(wp.people_names || []).map(pn => pn.id).join(" ")}">
+        <td style="white-space:nowrap;text-align:center">
+          <span class="mig-step-badge" style="background:${fam.color}">${wp.step}</span>
+        </td>
+        <td style="white-space:nowrap">
+          <strong>${escHtml(trDate(wp.period))}</strong>
+          <div style="margin-top:4px"><span class="badge ${spec ? "b-rose" : "b-applied"}">${escHtml(tr(wp.kind))}</span></div>
+          <div style="margin-top:3px;font-size:0.74rem;color:var(--muted)">${tr("Надёжность")}: ${escHtml(wp.confidence)}</div>
+        </td>
+        <td>
+          <strong>${escHtml(wp.place)}</strong>
+          <div style="font-size:0.83rem;color:#cbd5e1;margin-top:4px">${mdInline(wp.story)}</div>
+          ${ppl ? `<div style="font-size:0.78rem;margin-top:4px"><strong style="color:var(--muted)">${tr("В древе")}:</strong> ${ppl}</div>` : ""}
+          <div style="font-size:0.76rem;color:var(--muted);margin-top:3px"><strong>${tr("Доказательства")}:</strong> ${mdInline(wp.evidence)}</div>
+        </td>
+        <td style="white-space:nowrap">
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <a class="res-link" href="${wp.osmUrl}" target="_blank" rel="noopener noreferrer">OSM ↗</a>
+            <button type="button" onclick="focusMigWaypoint('${fam.id}', ${wp.step})" style="font-size:0.74rem;padding:3px 8px">${tr("На карте")}</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  el.innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
+        <div>
+          <h3 style="border:none;margin:0;padding:0;font-size:1.15rem">
+            <span class="map-dot" style="background:${fam.color}"></span>
+            ${escHtml(fam.title)}
+          </h3>
+          <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:0.83rem;color:var(--muted)">
+            <span class="badge b-archival">${escHtml(tr(fam.sideLabel))}</span>
+            <span>${tr("Персон в древе")}: <strong>${fam.personCount}</strong></span>
+            <span>${tr("Суммарная траектория")}: <strong style="color:var(--accent)">~${fam.totalKm} ${tr("км")}</strong></span>
+          </div>
+        </div>
+      </div>
+      <p style="margin:10px 0 8px;font-size:0.9rem">${mdInline(fam.summary)}</p>
+      ${rootChips ? `<div><div class="insp-label" style="margin-bottom:4px">${tr("Ключевые персоны линии")}</div>${rootChips}</div>` : ""}
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>${tr("Происхождение фамилии и ранние очаги исхода")}</h3>
+      <div class="detail-card"><strong>${tr("Этимология и смысл фамилии")}:</strong> ${mdInline(fam.surnameOrigin.etymology)}</div>
+      <div class="detail-card"><strong>${tr("Исходные регионы по истории и архивам")}:</strong> ${mdInline(fam.surnameOrigin.earliest_hearth)}</div>
+      <div class="detail-card" style="margin-bottom:0"><strong>${tr("Первое документальное звено в проекте")}:</strong> ${mdInline(fam.surnameOrigin.first_documented)}</div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>${tr("Пошаговый маршрут миграции (этапов: {n})", { n: wps.length })}</h3>
+      <div class="table-wrap" style="margin-bottom:14px">
+        <table>
+          <thead><tr><th>#</th><th>${tr("Период и статус")}</th><th>${tr("Место, люди и исторический контекст")}</th><th>${tr("Карта")}</th></tr></thead>
+          <tbody>${stepCards}</tbody>
+        </table>
+      </div>
+      ${legsRows ? `
+        <div class="insp-label" style="margin-bottom:6px">${tr("Геодезические перегоны по этапам (итого ~{km} км)", { km: fam.totalKm })}</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>${tr("Переход")}</th><th>${tr("Откуда")}</th><th>${tr("Куда")}</th><th style="text-align:right">${tr("Км")}</th><th>${tr("Направление")}</th></tr></thead>
+            <tbody>${legsRows}</tbody>
+          </table>
+        </div>` : ""}
+    </div>
+
+    <div class="card">
+      <h3>${tr("Как углубить историю этой фамилии")}</h3>
+      <ul style="margin:6px 0 0;padding-left:18px;font-size:0.86rem">
+        ${(fam.deepResearchHooks || []).map(h => `<li style="margin-bottom:6px">${mdInline(h)}</li>`).join("")}
+      </ul>
+    </div>
+  `;
+  linkPeople(el);
+  el.querySelectorAll("tr[data-people]").forEach(row => linkHistory(row, row.dataset.people.split(" ")));
+}
+
+const HISTORY = typeof HISTORY_ARTICLES === "undefined" ? [] : HISTORY_ARTICLES;
+HISTORY.forEach(a => { a.rx = a.patterns.map(p => new RegExp(p, "i")); });
+let historyReturn = null; // where the reader came from: { tab, y, label }
+
+function historyFor(pids) {
+  return HISTORY.filter(a => a.persons.some(p => pids.includes(p.id)));
+}
+
+// Card at the top of a dossier or story: which articles concern this person, and why.
+function historyCard(pid) {
+  const list = historyFor([pid]);
+  return list.length ? `<div class="card hist-card" style="margin-bottom:16px">
+    <h3>${tr("Historical Context")}</h3>
+    <ul class="hist-list">${list.map(a => `<li>
+      <a href="#" class="hist-link" data-slug="${a.slug}">${escHtml(a.title)}</a>${a.period ? ` <span style="color:var(--muted)">(${escHtml(a.period)})</span>` : ""}
+      — ${a.persons.find(p => p.id === pid).why}</li>`).join("")}</ul>
+  </div>` : "";
+}
+
+// Turns the phrases of an article into links to it: the first occurrence in every card (or timeline row),
+// only in texts about the people the article names.
+function linkHistory(root, pids) {
+  const articles = historyFor(pids);
+  if (!articles.length) return;
+  const done = new Map(); // block -> slugs already linked there
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.parentElement.closest("a, button, h3, h4, code, .code, .hist-card, .story-chip")) nodes.push(n);
+  }
+  nodes.forEach(node => {
+    const block = node.parentElement.closest(".card, .note-box") || node.parentElement.closest("tr") || root;
+    if (!done.has(block)) done.set(block, new Set());
+    const used = done.get(block);
+    while (node) {
+      let best = null;
+      articles.forEach(a => !used.has(a.slug) && a.rx.forEach(rx => {
+        const m = rx.exec(node.data);
+        if (m && (!best || m.index < best.at)) best = { at: m.index, len: m[0].length, a };
+      }));
+      if (!best) return;
+      used.add(best.a.slug);
+      const hit = node.splitText(best.at);
+      node = hit.splitText(best.len);
+      const link = document.createElement("a");
+      link.href = "#";
+      link.className = "hist-link";
+      link.dataset.slug = best.a.slug;
+      link.title = `${tr("Historical Context")}: ${best.a.title}`;
+      hit.replaceWith(link);
+      link.append(hit);
+    }
+  });
+}
+
+// Turns any person tree ID (I####) in rendered text into a clickable link that jumps to that person in the tree.
+function linkPeople(root) {
+  if (!root || typeof TREE_PERSONS === "undefined") return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!/\bI\d{4}\b/.test(n.data)) continue;
+    if (n.parentElement && n.parentElement.closest("a, button, script, style, h1, h2, h3, #insp-id-meta, .target-link, .person-link, .story-chip")) continue;
+    nodes.push(n);
+  }
+  nodes.forEach(node => {
+    const rx = /\b(I\d{4})\b/g;
+    while (node) {
+      rx.lastIndex = 0;
+      const m = rx.exec(node.data);
+      if (!m) break;
+      const pid = m[1];
+      const p = TREE_PERSONS[pid];
+      if (!p) {
+        const idx = m.index + pid.length;
+        if (idx >= node.data.length) break;
+        node = node.splitText(idx);
+        continue;
+      }
+      const hit = node.splitText(m.index);
+      node = hit.splitText(pid.length);
+      const link = document.createElement("a");
+      link.href = "#";
+      link.className = "target-link person-link";
+      link.dataset.jumpPid = pid;
+      const dates = [p.birth, p.death].filter(Boolean).map(trDate).join(" – ");
+      link.title = `${p.name}${dates ? " (" + dates + ")" : ""} — ${tr("Показать в древе")}`;
+      hit.replaceWith(link);
+      link.append(hit);
+    }
+  });
+}
+
+document.addEventListener("click", ev => {
+  const jumpLink = ev.target.closest("[data-jump-pid]");
+  if (jumpLink) {
+    ev.preventDefault();
+    if (typeof closePhotoModal === "function") closePhotoModal();
+    jumpToTreePerson(jumpLink.dataset.jumpPid);
+    return;
+  }
+  const link = ev.target.closest("[data-slug]");
+  if (link) { ev.preventDefault(); openHistory(link.dataset.slug); return; }
+  const ref = ev.target.closest(".hist-ref a");
+  if (!ref) return;
+  ev.preventDefault();
+  document.querySelectorAll(".hist-sources li").forEach(li => li.classList.toggle("hit", li.id === "hist-src-" + ref.dataset.src));
+  document.getElementById("hist-src-" + ref.dataset.src)?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+function openHistory(slug) {
+  const from = document.querySelector(".tab-btn.active");
+  if (from.dataset.tab !== "history") {
+    historyReturn = { tab: from.dataset.tab, y: window.scrollY };
+  }
+  document.getElementById("hist-search").value = "";
+  populateHistorySelect(slug);
+  switchTab("history");
+  window.scrollTo({ top: 0 });
+}
+
+function historyMatches(a, q) {
+  if (!q) return true;
+  const people = a.persons.map(p => `${p.id} ${TREE_PERSONS[p.id]?.name || ""} ${p.why}`).join(" ");
+  const text = [a.title, a.period, a.place, a.summary, people, JSON.stringify(a.sections)].join(" ").replace(/<[^>]+>/g, "").toLowerCase();
+  return q.split(/\s+/).every(w => text.includes(w));
+}
+
+function populateHistorySelect(slug = document.getElementById("hist-select").value) {
+  const sel = document.getElementById("hist-select");
+  const groups = [...new Set(HISTORY.map(a => a.group))];
+  sel.innerHTML = `<option value="">${tr("All articles")}</option>` + groups.map(g => `<optgroup label="${escHtml(tr(g))}">
+    ${HISTORY.filter(a => a.group === g).map(a => `<option value="${a.slug}">${escHtml(a.title)}</option>`).join("")}</optgroup>`).join("");
+  sel.value = slug || "";
+  renderHistory();
+}
+
+function renderHistory() {
+  const el = document.getElementById("hist-content");
+  const a = HISTORY.find(x => x.slug === document.getElementById("hist-select").value);
+  const q = document.getElementById("hist-search").value.trim().toLowerCase();
+  const back = document.getElementById("hist-back");
+  back.style.display = historyReturn ? "" : "none";
+  back.textContent = "← " + tr("Back to reading");
+  const shown = HISTORY.filter(x => historyMatches(x, q));
+  document.getElementById("hist-count").textContent = a ? "" : tr("Articles: {n}", { n: shown.length });
+  if (!a) {
+    el.innerHTML = [...new Set(shown.map(x => x.group))].map(g => `<h3 style="margin:0 0 10px">${escHtml(tr(g))}</h3>
+      <div class="hist-grid">${shown.filter(x => x.group === g).map(x => `<button type="button" class="hist-tile" data-slug="${x.slug}">
+        <strong>${escHtml(x.title)}</strong>
+        <div style="color:var(--muted);font-size:0.8rem;margin-top:3px">${escHtml([x.period, x.place].filter(Boolean).join(" · "))}</div>
+        <p>${x.summary.replace(/<sup.*?<\/sup>/g, "").replace(/<\/?a\b[^>]*>/g, "")}</p></button>`).join("")}</div>`).join("")
+      || `<div class="card"><p style="color:var(--muted)">${tr("Nothing found.")}</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="card hist-article">
+    <h2 style="margin:0 0 6px">${escHtml(a.title)}</h2>
+    <div style="color:var(--muted);font-size:0.87rem">${escHtml([a.period, a.place].filter(Boolean).join(" · "))}</div>
+    <p><strong>${a.summary}</strong></p>
+    <div class="insp-label">${tr("Who this is about")}</div>
+    <ul class="hist-list">${a.persons.map(p => `<li>
+      <a href="#" onclick="${INVESTIGATIONS[p.id] ? "openInvestigationTab" : "openStoryTab"}('${p.id}');window.scrollTo({top:0});return false;">${escHtml(TREE_PERSONS[p.id]?.name || p.id)}</a>
+      <span class="code">${p.id}</span> — ${p.why}</li>`).join("")}</ul>
+    ${a.sections.map(sec => `<h3>${sec.heading}</h3>${renderSectionBlocks(sec.blocks)}`).join("")}
+    <h3>${tr("Sources")}</h3>
+    <ol class="hist-sources">${Object.entries(a.sources).map(([n, s]) => `<li id="hist-src-${n}" value="${n}">${s}</li>`).join("")}</ol>
+  </div>`;
+  linkPeople(el);
+}
+
+function initHistory() {
+  document.getElementById("hist-select").addEventListener("change", renderHistory);
+  document.getElementById("hist-search").addEventListener("input", () => {
+    document.getElementById("hist-select").value = "";
+    renderHistory();
+  });
+  document.getElementById("hist-back").addEventListener("click", () => {
+    const { tab, y } = historyReturn;
+    switchTab(tab);
+    window.scrollTo({ top: y });
+  });
+  populateHistorySelect();
+}
+
+// Init (kept at bottom after all const/let declarations to avoid TDZ errors)
+function applyLabels() {
+  applyStaticLabels();
+  labelRootOptions();
+  document.getElementById("tab-btn-stories").textContent = tr("Stories & Geo Journeys ({n})", { n: Object.keys(TREE_STORIES).length });
+  document.getElementById("tab-btn-history").textContent = tr("Historical Context ({n})", { n: HISTORY.length });
+  document.getElementById("tab-btn-photos").textContent = tr("Photo Stories ({n})", { n: ARTIFACTS.length });
+}
+
+// Redraws everything in the new language and keeps the open tab, person and filters.
+function refreshLang() {
+  uiLang = langSelect.value || detectLang();
+  applyLabels();
+  updateStats();
+  if (selectedId) selectPerson(selectedId); else renderTree();
+  renderFindings();
+  renderInvestigation();
+  populateStorySelect();
+  populateHistorySelect();
+  renderPhotoGallery();
+  renderPhotoModal();
+  populateMigrationControls();
+  renderMigrationDetail();
+  renderMapData();
+  renderMigMapData();
+  if (typeof L === "undefined") { // the offline notes in place of the maps
+    if (document.querySelector("#tab-map.active")) initOrRefreshMap();
+    if (document.querySelector("#tab-migrations.active")) initOrRefreshMigMap();
+  }
+}
+const langSelect = document.getElementById("lang-select");
+langSelect.value = storedLang();
+langSelect.addEventListener("change", () => {
+  try {
+    if (langSelect.value) localStorage.setItem(LANG_KEY, langSelect.value);
+    else localStorage.removeItem(LANG_KEY);
+  } catch {}
+  refreshLang();
+});
+window.addEventListener("languagechange", refreshLang);
+
+applyLabels();
+updateStats();
+renderTree();
+renderFindings();
+initInvestigations();
+initStories();
+initHistory();
+initPhotoGallery();
+initMigrations();
+const initTab = (new URLSearchParams(location.search).get("tab") || location.hash.replace(/^#/, "")).trim();
+if (initTab && document.getElementById("tab-" + initTab)) switchTab(initTab);
+</script>
+</body>
+</html>
