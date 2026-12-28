@@ -709,6 +709,11 @@ a.person-link { text-underline-offset: 2px; }
     .mig-chip.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); font-weight: 700; }
     .mig-step-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; color: #0b1220; font-weight: 800; font-size: 0.76rem; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.45); }
     @media (max-width: 880px) { .photo-modal-grid { grid-template-columns: 1fr; } }
+    #places-map { width: 100%; height: 560px; border-radius: 12px; border: 1px solid var(--border); background: #0b1220; margin-bottom: 14px; z-index: 1; }
+    a.place-link { color: inherit; text-decoration: underline dotted var(--green); text-underline-offset: 3px; cursor: pointer; }
+    a.place-link:hover { color: var(--green); }
+    .place-layer { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text); cursor: pointer; }
+    @media (max-width: 880px) { #places-map { height: 380px; } }
     footer { margin-top: 24px; color: var(--muted); font-size: 0.8rem; text-align: center; }
   </style>
 </head>
@@ -738,6 +743,7 @@ a.person-link { text-underline-offset: 2px; }
     <button class="tab-btn" data-tab="investigations">Person Investigations &amp; Artifacts</button>
     <button class="tab-btn" data-tab="stories" id="tab-btn-stories"></button>
     <button class="tab-btn" data-tab="history" id="tab-btn-history"></button>
+    <button class="tab-btn" data-tab="places" id="tab-btn-places"></button>
     <button class="tab-btn" data-tab="migrations">Families migration history</button>
     <button class="tab-btn" data-tab="photos" id="tab-btn-photos"></button>
     <button class="tab-btn" data-tab="findings">Findings &amp; Matches</button>
@@ -1131,6 +1137,23 @@ a.person-link { text-underline-offset: 2px; }
     <div id="hist-content"></div>
   </section>
 
+  <!-- HISTORICAL PLACES: places/places.json; place names in every text link here -->
+  <section id="tab-places" class="tab-panel">
+    <div class="controls">
+      <button type="button" id="places-back" style="display:none"></button>
+      <input type="search" id="places-search" placeholder="Поиск места...">
+      <span class="count-note" id="places-count"></span>
+    </div>
+    <div class="map-legend" id="places-layers"></div>
+    <div id="places-map"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Место</th><th>Слои</th><th>Статьи</th></tr></thead>
+        <tbody id="places-body"></tbody>
+      </table>
+    </div>
+  </section>
+
   <!-- TAB 8: FAMILIES MIGRATION HISTORY -->
   <section id="tab-migrations" class="tab-panel">
     <div class="controls">
@@ -1164,7 +1187,7 @@ a.person-link { text-underline-offset: 2px; }
   </section>
 
   <footer>
-    Data loaded from <span class="code">tree_data.js</span>, <span class="code">investigations_data.js</span>, <span class="code">stories_data.js</span>, <span class="code">history_data.js</span>, and <span class="code">families_migration_data.js</span>. Research texts are shown in the language they were written in.
+    Data loaded from <span class="code">tree_data.js</span>, <span class="code">investigations_data.js</span>, <span class="code">stories_data.js</span>, <span class="code">history_data.js</span>, <span class="code">places_data.js</span>, and <span class="code">families_migration_data.js</span>. Research texts are shown in the language they were written in.
   <br>Contact: <a href="mailto:bloshchitsyn@gmail.com" style="color:var(--accent)">bloshchitsyn@gmail.com</a>
   </footer>
 </div>
@@ -1186,6 +1209,7 @@ a.person-link { text-underline-offset: 2px; }
 <script src="stories_data.js"></script>
 <script src="families_migration_data.js"></script>
 <script src="history_data.js"></script>
+<script src="places_data.js"></script>
 <script src="findings_data.js"></script>
 <script src="source_links.js"></script>
 <script src="i18n.js"></script>
@@ -1942,6 +1966,7 @@ function switchTab(name) {
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
   if (name === "persons") renderPersonsDirectory();
   if (name === "map") initOrRefreshMap();
+  if (name === "places") initOrRefreshPlacesMap();
   if (name === "migrations") initOrRefreshMigMap();
   updateActiveStatCard();
 }
@@ -4720,6 +4745,191 @@ function initHistory() {
   populateHistorySelect();
 }
 
+// ---- Historical places: a map with switchable layers; place names in every text link to it ----
+const PLACES = typeof HISTORY_PLACES === "undefined" ? [] : HISTORY_PLACES;
+const PLACE_LAYERS = {
+  settle: { label: "Переселения и казачество", color: "#38bdf8" },
+  oldbel: { label: "Старообрядцы", color: "#a855f7" },
+  repression: { label: "Репрессии и коллективизация", color: "#f43f5e" },
+  war: { label: "Войны и служба", color: "#f59e0b" },
+  life: { label: "Жизнь семьи", color: "#22c55e" }
+};
+const placeLayersOn = new Set(Object.keys(PLACE_LAYERS));
+PLACES.forEach(pl => {
+  pl.rx = new RegExp(pl.patterns.join("|"));
+  pl.ctx = pl.context ? new RegExp(pl.context) : null;
+});
+const placePatterns = PLACES.flatMap(pl => pl.patterns.map(p => ({ p, pl }))).sort((a, b) => b.p.length - a.p.length);
+const placeFinder = placePatterns.length ? new RegExp(placePatterns.map(x => `(${x.p})`).join("|")) : null;
+let placesMap = null;
+let placesGroup = null;
+let placeMarkers = {};
+let placeReturn = null;
+let placeArticles = null; // place id -> articles that mention it
+
+// Two places may share a name (two villages Андреевка): the one whose `context` occurs nearby wins.
+function placeFor(match, node) {
+  const first = placePatterns[match.slice(1).findIndex(g => g !== undefined)].pl;
+  const same = PLACES.filter(pl => pl.rx.exec(match[0])?.[0] === match[0]);
+  if (same.length < 2) return first;
+  const around = node.parentElement.closest("li, tr, p, .note-box, .card")?.textContent || "";
+  return same.find(pl => pl.ctx?.test(around)) || same.find(pl => !pl.ctx) || first;
+}
+
+const NO_PLACE_LINKS = "a, button, select, option, input, textarea, label, script, style, code, pre, svg, h1, h2, h3, header, footer, .code, .tabs, .hist-tile, .leaflet-container, #tab-places, #tree-container";
+
+function linkPlaces(root) {
+  if (!placeFinder || !root.isConnected) return;
+  const nodes = [];
+  if (root.nodeType === Node.TEXT_NODE) nodes.push(root);
+  else {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
+  }
+  nodes.forEach(node => {
+    if (!node.parentElement || node.parentElement.closest(NO_PLACE_LINKS)) return;
+    let m;
+    while (node && (m = placeFinder.exec(node.data))) {
+      const pl = placeFor(m, node);
+      const hit = node.splitText(m.index);
+      node = hit.splitText(m[0].length);
+      const link = document.createElement("a");
+      link.href = "#";
+      link.className = "place-link";
+      link.dataset.place = pl.id;
+      link.title = `${tr("На карте")}: ${pl.name}`;
+      hit.replaceWith(link);
+      link.append(hit);
+    }
+  });
+}
+
+// Every text the page renders goes through here, whatever drew it.
+function initPlaceLinks() {
+  const observer = new MutationObserver(changes => {
+    observer.disconnect();
+    changes.forEach(c => c.addedNodes.forEach(n => {
+      if (n.nodeType === Node.ELEMENT_NODE || n.nodeType === Node.TEXT_NODE) linkPlaces(n);
+    }));
+    observe();
+  });
+  const observe = () => observer.observe(document.body, { childList: true, subtree: true });
+  linkPlaces(document.body);
+  observe();
+  // Capture phase: a place inside a clickable row opens the map, not the row.
+  document.addEventListener("click", ev => {
+    const link = ev.target.closest?.("a.place-link");
+    if (!link) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    openPlace(link.dataset.place);
+  }, true);
+}
+
+function articlesForPlace(pl) {
+  if (!placeArticles) {
+    const texts = HISTORY.map(a => [a, [a.title, a.place, a.summary, JSON.stringify(a.sections)].join(" ").replace(/<[^>]+>/g, "")]);
+    placeArticles = Object.fromEntries(PLACES.map(p => [p.id, texts.filter(([, t]) => p.rx.test(t) && (!p.ctx || p.ctx.test(t))).map(([a]) => a)]));
+  }
+  return placeArticles[pl.id];
+}
+
+function placePopup(pl) {
+  const events = (typeof TREE_PLACES === "undefined" ? [] : TREE_PLACES).filter(t => (pl.tree || []).includes(t.id)).flatMap(t => t.events || []);
+  const people = [...new Map(events.map(e => [e.personId, e.personName])).entries()];
+  const articles = articlesForPlace(pl);
+  const list = items => `<ul style="margin:4px 0;padding-left:16px;max-height:140px;overflow:auto;font-size:12px">${items.join("")}</ul>`;
+  return `<div style="min-width:230px;max-width:330px;color:#0f172a">
+    <div style="font-weight:700;font-size:13px">${escHtml(pl.name)}</div>
+    <div style="font-size:11px;color:#475569">${pl.layers.map(l => tr(PLACE_LAYERS[l].label)).join(" · ")}${pl.approx ? ` · ${tr("точка приблизительная")}` : ""}</div>
+    ${articles.length ? `<div style="margin-top:6px;font-size:12px;font-weight:600">${tr("Исторический контекст")}</div>${list(articles.map(a => `<li><a href="#" onclick="openHistory('${a.slug}');return false;">${escHtml(a.title)}</a></li>`))}` : ""}
+    ${people.length ? `<div style="margin-top:6px;font-size:12px;font-weight:600">${tr("Персоны")}</div>${list(people.map(([id, name]) => `<li><a href="#" onclick="jumpToTreePerson('${id}');return false;">${escHtml(name)}</a></li>`))}` : ""}
+    <div style="margin-top:6px"><a href="https://www.openstreetmap.org/?mlat=${pl.lat}&mlon=${pl.lon}#map=10/${pl.lat}/${pl.lon}" target="_blank" rel="noopener noreferrer">${tr("Открыть в OpenStreetMap")} ↗</a></div>
+  </div>`;
+}
+
+function shownPlaces() {
+  const q = document.getElementById("places-search").value.trim().toLowerCase();
+  return PLACES.filter(pl => pl.layers.some(l => placeLayersOn.has(l)) && (!q || pl.name.toLowerCase().includes(q) || pl.patterns.some(p => new RegExp(p, "i").test(q))));
+}
+
+function placeColor(pl) {
+  return PLACE_LAYERS[pl.layers.find(l => placeLayersOn.has(l)) || pl.layers[0]].color;
+}
+
+function renderPlaces() {
+  const shown = shownPlaces();
+  document.getElementById("places-count").textContent = tr("Мест: {n}", { n: shown.length });
+  document.getElementById("places-body").innerHTML = [...shown].sort((a, b) => a.name.localeCompare(b.name, "ru")).map(pl => `<tr>
+    <td><span class="target-link" onclick="focusPlace('${pl.id}')">${escHtml(pl.name)}</span></td>
+    <td>${pl.layers.map(l => `<span class="map-dot" style="background:${PLACE_LAYERS[l].color}"></span> ${tr(PLACE_LAYERS[l].label)}`).join("<br>")}</td>
+    <td>${articlesForPlace(pl).map(a => `<a href="#" class="hist-link" data-slug="${a.slug}">${escHtml(a.title)}</a>`).join("<br>")}</td></tr>`).join("");
+  if (!placesGroup) return;
+  placesGroup.clearLayers();
+  placeMarkers = {};
+  shown.forEach(pl => {
+    placeMarkers[pl.id] = L.circleMarker([pl.lat, pl.lon], { radius: 7, color: "#ffffff", weight: 1.5, fillColor: placeColor(pl), fillOpacity: 0.85, dashArray: pl.approx ? "3 3" : null })
+      .bindTooltip(pl.name).bindPopup(() => placePopup(pl)).addTo(placesGroup);
+  });
+}
+
+function initOrRefreshPlacesMap() {
+  document.getElementById("places-back").style.display = placeReturn ? "" : "none";
+  document.getElementById("places-back").textContent = "← " + tr("Back to reading");
+  if (typeof L !== "undefined" && !placesMap) {
+    placesMap = L.map("places-map", { center: [52.0, 60.0], zoom: 3 });
+    attachBaseMapLayers(placesMap);
+    placesGroup = L.layerGroup().addTo(placesMap);
+  }
+  renderPlaces();
+  if (placesMap) setTimeout(() => placesMap.invalidateSize(), 80);
+}
+
+function focusPlace(id) {
+  const pl = PLACES.find(p => p.id === id);
+  if (!pl || !placesMap) return;
+  document.getElementById("places-map").scrollIntoView({ block: "nearest" });
+  placesMap.invalidateSize();
+  placesMap.setView([pl.lat, pl.lon], 8, { animate: false });
+  placeMarkers[id]?.openPopup();
+}
+
+function renderPlaceLayers() {
+  document.getElementById("places-layers").innerHTML = Object.entries(PLACE_LAYERS).map(([key, l]) => `<label class="place-layer">
+    <input type="checkbox" value="${key}"${placeLayersOn.has(key) ? " checked" : ""}> <span class="map-dot" style="background:${l.color}"></span>${tr(l.label)}
+    (${PLACES.filter(p => p.layers.includes(key)).length})</label>`).join("");
+}
+
+function openPlace(id) {
+  const pl = PLACES.find(p => p.id === id);
+  if (!pl) return;
+  closeMdViewer();
+  closePhotoModal();
+  const from = document.querySelector(".tab-btn.active").dataset.tab;
+  if (from !== "places") placeReturn = { tab: from, y: window.scrollY };
+  document.getElementById("places-search").value = "";
+  pl.layers.forEach(l => placeLayersOn.add(l));
+  renderPlaceLayers();
+  switchTab("places");
+  window.scrollTo({ top: 0 });
+  focusPlace(id);
+}
+
+function initPlaces() {
+  renderPlaceLayers();
+  document.getElementById("places-layers").addEventListener("change", ev => {
+    placeLayersOn[ev.target.checked ? "add" : "delete"](ev.target.value);
+    renderPlaces();
+  });
+  document.getElementById("places-search").addEventListener("input", renderPlaces);
+  document.getElementById("places-back").addEventListener("click", () => {
+    const { tab, y } = placeReturn;
+    switchTab(tab);
+    window.scrollTo({ top: y });
+  });
+  initPlaceLinks();
+}
+
 // Init (kept at bottom after all const/let declarations to avoid TDZ errors)
 function applyLabels() {
   applyStaticLabels();
@@ -4738,6 +4948,7 @@ function applyLabels() {
   updateStatCardTitles();
   document.getElementById("tab-btn-stories").textContent = tr("Stories & Geo Journeys ({n})", { n: Object.keys(TREE_STORIES).length });
   document.getElementById("tab-btn-history").textContent = tr("Historical Context ({n})", { n: HISTORY.length });
+  document.getElementById("tab-btn-places").textContent = tr("Исторические места ({n})", { n: PLACES.length });
   document.getElementById("tab-btn-photos").textContent = tr("Photo Stories ({n})", { n: ARTIFACTS.length });
 }
 
@@ -4746,6 +4957,8 @@ function refreshLang() {
   uiLang = langSelect.value || detectLang();
   applyLabels();
   updateStats();
+  renderPlaceLayers();
+  if (activeTab() === "places") initOrRefreshPlacesMap();
   if (selectedId) selectPerson(selectedId); else renderTree();
   renderPersonsDirectory();
   renderFindings();
@@ -4783,6 +4996,7 @@ renderFindings();
 initInvestigations();
 initStories();
 initHistory();
+initPlaces();
 initPhotoGallery();
 initMigrations();
 
@@ -4927,6 +5141,11 @@ const ROUTES = {
     fields: [ctl("q", "map-search"), ctl("branch", "map-branch"), ctl("event", "map-etype"), ctl("paths", "map-paths"), ctl("hist", "map-hist")],
     show: () => renderMapData(),
     map: () => osmMap
+  },
+  places: {
+    fields: [ctl("q", "places-search")],
+    show: () => renderPlaces(),
+    map: () => placesMap
   },
   resources: { fields: [], show: () => {} }
 };

@@ -290,6 +290,17 @@ const I18N = {
     ". Research texts are shown in the language they were written in.": ". Тексты исследований показаны на том языке, на котором написаны."
   },
   en: {
+    // historical places
+    "Исторические места ({n})": "Historical Places ({n})",
+    "Репрессии и коллективизация": "Repression and collectivization",
+    "Войны и служба": "Wars and service",
+    "Жизнь семьи": "Family life",
+    "Поиск места...": "Search for a place...",
+    "Мест: {n}": "Places: {n}",
+    "Слои": "Layers",
+    "Статьи": "Articles",
+    "точка приблизительная": "approximate location",
+    "Исторический контекст": "Historical Context",
     // historical context
     "Переселения и казачество": "Resettlement and the Cossacks",
     "Старообрядцы": "Old Believers",
