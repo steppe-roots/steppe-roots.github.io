@@ -55,6 +55,21 @@
     }
     .stat .val { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
     .stat .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat.clickable {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+    .stat.clickable:hover, .stat.clickable:focus-visible {
+      border-color: var(--accent);
+      background: var(--surface-2);
+      outline: none;
+    }
+    .stat.clickable.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
 
     /* Tabs */
     .tabs {
@@ -81,6 +96,17 @@
       color: #0f172a;
       border-color: var(--accent);
     }
+    .back-btn {
+      background: none;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .back-btn:disabled { color: var(--muted); border-color: var(--border); opacity: 0.5; cursor: default; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
@@ -217,6 +243,38 @@
     }
     tr:hover td.find-value-cell { background: rgba(56, 189, 248, 0.08); }
 
+    /* Persons & Families Directory */
+    .persons-subfilters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    #tab-persons td { overflow-wrap: anywhere; line-height: 1.42; }
+    #tab-persons .cell-label { display: none; }
+    .dir-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .dir-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #7dd3fc;
+      cursor: pointer;
+    }
+    .dir-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .dir-note-toggle summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-size: 0.76rem;
+      margin-top: 4px;
+      user-select: none;
+    }
+    .dir-note-toggle .note-box { margin-top: 6px; max-height: 220px; }
+    .dir-row-highlight td { background: rgba(56, 189, 248, 0.14) !important; }
+    .dir-audit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+    .dir-audit-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.86rem; }
+    .dir-audit-list li { margin-bottom: 7px; }
+
     @media (max-width: 1440px) {
       #tab-findings th, #tab-findings td { padding: 8px 9px; font-size: 0.82rem; }
       #tab-findings .find-date-cell { padding-left: 6px; padding-right: 6px; font-size: 0.78rem; }
@@ -282,6 +340,43 @@
         margin-bottom: 4px;
       }
       #tab-findings td.find-value-cell .cell-label { color: var(--accent); }
+
+      #tab-persons .table-wrap { border: none; background: transparent; overflow-x: visible; }
+      #tab-persons table, #tab-persons thead, #tab-persons tbody { display: block; width: 100%; }
+      #tab-persons thead { display: none; }
+      #tab-persons tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 12px;
+        align-items: start;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        min-width: 0;
+      }
+      #tab-persons tbody tr:hover td { background: transparent; }
+      #tab-persons td {
+        display: block;
+        border-bottom: none;
+        padding: 0;
+        grid-column: 1 / -1;
+        font-size: 0.86rem;
+        min-width: 0;
+      }
+      #tab-persons td.dir-id-cell { grid-column: 1; grid-row: 1; align-self: center; }
+      #tab-persons td.dir-conf-cell { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; text-align: right; }
+      #tab-persons td.dir-actions-cell { border-top: 1px dashed var(--border); padding-top: 8px; }
+      #tab-persons .cell-label {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin-bottom: 3px;
+      }
     }
 
     @media (max-width: 720px) {
@@ -450,6 +545,7 @@ a.person-link { text-underline-offset: 2px; }
       cursor: pointer;
       font-size: 13px;
       line-height: 16px;
+      user-select: none;
     }
     .tcard.k-high { border-left-color: #22c55e; }
     .tcard.k-med { border-left-color: #f59e0b; }
@@ -580,6 +676,30 @@ a.person-link { text-underline-offset: 2px; }
     .photo-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
     .photo-modal-grid { display: grid; grid-template-columns: minmax(300px, 1.05fr) 1.35fr; gap: 18px; align-items: start; }
     .photo-modal-img { width: 100%; max-height: 620px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); background: #070b14; }
+    .md-modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.9); backdrop-filter: blur(4px); z-index: 10050; display: none; overflow-y: auto; padding: 18px; }
+    .md-modal-backdrop.open { display: block; }
+    .md-modal { max-width: 980px; margin: 10px auto 36px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px; box-shadow: 0 24px 64px rgba(0,0,0,0.7); }
+    .md-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+    .md-article { font-size: 0.92rem; line-height: 1.62; color: var(--text); overflow-wrap: anywhere; }
+    .md-article h1 { font-size: 1.38rem; margin: 0 0 12px; color: #f8fafc; line-height: 1.28; }
+    .md-article h2 { font-size: 1.12rem; margin: 20px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--border); color: var(--accent); }
+    .md-article h3 { font-size: 0.98rem; margin: 15px 0 6px; color: #e2e8f0; border: none; padding: 0; }
+    .md-article h4, .md-article h5, .md-article h6 { font-size: 0.9rem; margin: 12px 0 5px; color: var(--muted); }
+    .md-article p { margin: 0 0 11px; }
+    .md-article ul, .md-article ol { margin: 4px 0 12px; padding-left: 22px; }
+    .md-article li { margin-bottom: 5px; }
+    .md-article hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    .md-article blockquote { margin: 10px 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: rgba(56, 189, 248, 0.06); border-radius: 0 8px 8px 0; color: #cbd5e1; }
+    .md-article blockquote.md-alert-note { border-left-color: #38bdf8; background: rgba(56, 189, 248, 0.09); }
+    .md-article blockquote.md-alert-warn { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.09); }
+    .md-article pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 0.82rem; line-height: 1.45; margin: 10px 0; }
+    .md-article code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84em; background: var(--bg); padding: 1px 5px; border-radius: 4px; color: #7dd3fc; }
+    .md-article pre code { background: none; padding: 0; color: #e2e8f0; }
+    .md-article img { max-width: 100%; max-height: 540px; border-radius: 8px; border: 1px solid var(--border); margin: 8px 0; display: block; background: #070b14; }
+    .md-article a { color: var(--accent); text-decoration: none; }
+    .md-article a:hover { text-decoration: underline; }
+    .md-article .table-wrap { margin: 10px 0 14px; max-height: none; }
+    .md-article th { position: static; background: var(--surface-2); }
     .detail-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; font-size: 0.84rem; }
     #mig-map { width: 100%; height: 500px; border-radius: 12px; border: 1px solid var(--border); background: #0b1220; margin-bottom: 14px; z-index: 1; }
     .mig-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
@@ -604,14 +724,16 @@ a.person-link { text-underline-offset: 2px; }
       <option value="en">English</option>
     </select>
     <div class="stats">
-      <div class="stat"><div class="val" id="stat-persons">231</div><div class="lbl">Persons</div></div>
-      <div class="stat"><div class="val" id="stat-families">80</div><div class="lbl">Families</div></div>
+      <div class="stat"><div class="val" id="stat-persons">108</div><div class="lbl">Persons</div></div>
+      <div class="stat"><div class="val" id="stat-families">44</div><div class="lbl">Families</div></div>
       <div class="stat"><div class="val" id="stat-flagged">0</div><div class="lbl">Low Conf (&lt;60%)</div></div>
     </div>
   </header>
 
   <div class="tabs">
+    <button type="button" class="back-btn" id="nav-back" disabled>← Назад</button>
     <button class="tab-btn active" data-tab="tree">Tree View &amp; Confidence</button>
+    <button class="tab-btn" data-tab="persons" id="tab-btn-persons"></button>
     <button class="tab-btn" data-tab="investigations">Person Investigations &amp; Artifacts</button>
     <button class="tab-btn" data-tab="stories" id="tab-btn-stories"></button>
     <button class="tab-btn" data-tab="history" id="tab-btn-history"></button>
@@ -629,8 +751,10 @@ a.person-link { text-underline-offset: 2px; }
         <option value="I0147">I0147 — Блощицын Иван (1750, через I0150 → I0215 Григорий Матвеевич)</option>
         <option value="I0215">I0215 — Блощицын Григорий Матвеевич (~1851, активный отец F0010)</option>
         <option value="I0023">I0023 — Блощицын Григорий Яковлевич (боковая локтевская ветвь F0083)</option>
-        <option value="I0241">I0241 — Гречушников Данила Павлович (польский посельщик, ум. до ~1767)</option>
+        <option value="I0241">I0241 — Гречушников Данила Павлович (польский посельщик, ум. ок. 1764–1766)</option>
         <option value="I0212">I0212 — Гречушников Арефий Спиридонович (~1712, Верх-Уба, отчим I0210)</option>
+        <option value="I0247">I0247 — Волков Изот Иванович (~1722, Секисовка, отец I0209)</option>
+        <option value="I0246">I0246 — Смирнов Иван (Шемонаевская, отец I0211)</option>
         <option value="I0025">I0025 — Гречушников Клим Иовович (~1864)</option>
         <option value="I0026">I0026 — Сопилкин Герасим</option>
         <option value="I0034">I0034 — Мешков Трофим</option>
@@ -665,7 +789,7 @@ a.person-link { text-underline-offset: 2px; }
           <button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
           <button id="zoom-fit" title="Show the whole tree">Fit</button>
         </div>
-        <span class="count-note" title="A line takes the lower confidence of the two people it joins">Drag to move, Ctrl/⌘ + scroll to zoom. Line colour = confidence, dashed = stepchild</span>
+        <span class="count-note" title="A line takes the lower confidence of the two people it joins">Drag to move, Ctrl/⌘ + scroll to zoom, double-click to focus on a person. Line colour = confidence, dashed = stepchild</span>
       </div>
     </div>
 
@@ -716,6 +840,87 @@ a.person-link { text-underline-offset: 2px; }
         </div>
       </aside>
     </div>
+  </section>
+
+  <!-- ALL PERSONS, FAMILIES & AUDIT DIRECTORY -->
+  <section id="tab-persons" class="tab-panel">
+    <div class="controls">
+      <div class="btn-group" id="persons-mode">
+        <button type="button" class="active" data-pmode="persons" id="pmode-persons"></button>
+        <button type="button" data-pmode="families" id="pmode-families"></button>
+      </div>
+      <input type="search" id="persons-search" placeholder="Search ID, name, surname, place, date, family, or note...">
+      <div class="persons-subfilters" id="persons-filters-wrap">
+        <select id="persons-branch" aria-label="Filter by family line">
+          <option value="all">All Lines / Branches</option>
+          <option value="bloshchitsyn">Блощицын / Глинка / Яшин</option>
+          <option value="grechushnikov">Гречушников</option>
+          <option value="bespalov">Беспалов / Денягин</option>
+          <option value="sopilkin">Сопилкин / Мешков / Фролов</option>
+          <option value="shamchinsky">Шамчинский / Громов / Ноздрин</option>
+          <option value="other">Other / Connected</option>
+        </select>
+        <select id="persons-gender" aria-label="Filter by gender">
+          <option value="all">All Genders</option>
+          <option value="M">Male</option>
+          <option value="F">Female</option>
+        </select>
+        <select id="persons-conf" aria-label="Filter by confidence">
+          <option value="all">Any %</option>
+          <option value="100">100%</option>
+          <option value="85-99">85–99%</option>
+          <option value="60-84">60–84%</option>
+          <option value="low">Low (&lt;60%)</option>
+        </select>
+        <select id="persons-tag" aria-label="Filter by record completeness">
+          <option value="all">All Records</option>
+          <option value="has-inv">With Dossier</option>
+          <option value="has-art">With Photos / Docs</option>
+          <option value="has-notes">With Notes</option>
+          <option value="no-birth">Missing Birth Date</option>
+          <option value="incomplete-name">Incomplete Name</option>
+        </select>
+        <select id="persons-sort" aria-label="Sort persons">
+          <option value="id:1">Sort: ID (asc)</option>
+          <option value="id:-1">Sort: ID (desc)</option>
+          <option value="name:1">Sort: Name (A–Z)</option>
+          <option value="birth:1">Sort: Birth year (oldest)</option>
+          <option value="birth:-1">Sort: Birth year (newest)</option>
+          <option value="death:1">Sort: Death year (oldest)</option>
+          <option value="death:-1">Sort: Death year (newest)</option>
+          <option value="conf:1">Sort: Confidence (low first)</option>
+          <option value="conf:-1">Sort: Confidence (high first)</option>
+        </select>
+      </div>
+      <div class="persons-subfilters" id="families-filters-wrap" style="display:none">
+        <select id="families-branch" aria-label="Filter families by line">
+          <option value="all">All Lines / Branches</option>
+          <option value="bloshchitsyn">Блощицын / Глинка / Яшин</option>
+          <option value="grechushnikov">Гречушников</option>
+          <option value="bespalov">Беспалов / Денягин</option>
+          <option value="sopilkin">Сопилкин / Мешков / Фролов</option>
+          <option value="shamchinsky">Шамчинский / Громов / Ноздрин</option>
+          <option value="other">Other / Connected</option>
+        </select>
+        <select id="families-filter" aria-label="Filter families">
+          <option value="all">All Families</option>
+          <option value="with-notes">With Notes</option>
+          <option value="stepchild">With Stepchildren</option>
+          <option value="incomplete">Missing Father or Mother</option>
+          <option value="no-children">Without Children</option>
+        </select>
+        <select id="families-sort" aria-label="Sort families">
+          <option value="id:1">Sort: Family ID (asc)</option>
+          <option value="id:-1">Sort: Family ID (desc)</option>
+          <option value="children:-1">Sort: Most children</option>
+          <option value="year:1">Sort: Earliest birth year</option>
+          <option value="year:-1">Sort: Latest birth year</option>
+        </select>
+      </div>
+      <button type="button" id="persons-reset" style="display:none">Reset filters</button>
+      <span class="count-note" id="persons-count"></span>
+    </div>
+    <div id="persons-dir-body"></div>
   </section>
 
   <!-- TAB 2: PERSON INVESTIGATIONS & ARTIFACTS -->
@@ -964,8 +1169,14 @@ a.person-link { text-underline-offset: 2px; }
 </div>
 
 <div id="photo-modal" class="photo-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
-  <div class="photo-modal" onclick="event.stopPropagation()">
+  <div class="photo-modal">
     <div id="photo-modal-body"></div>
+  </div>
+</div>
+
+<div id="md-modal" class="md-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="md-modal-title" onclick="if (event.target === this) closeMdViewer()">
+  <div class="md-modal">
+    <div id="md-modal-body"></div>
   </div>
 </div>
 
@@ -999,12 +1210,37 @@ function confClass(c) {
   return "c-low";
 }
 
+function parseAuditReport() {
+  const md = typeof MD_DOCS !== "undefined" ? MD_DOCS["results/tree_audit." + "md"] : "";
+  if (!md) return null;
+  const lines = md.split(/\r?\n/);
+  const summaryLines = [];
+  const sections = [];
+  let cur = null;
+  let declaredCount = null;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || line.startsWith("# ")) continue;
+    const countMatch = line.match(/^\*\*(\d+)\s+findings?\.\*\*/i);
+    if (countMatch) { declaredCount = Number(countMatch[1]); summaryLines.push(line.replace(/\*\*/g, "")); continue; }
+    const hm = line.match(/^##\s+(.+)$/);
+    if (hm) { cur = { heading: hm[1], items: [] }; sections.push(cur); continue; }
+    if (cur && line.startsWith("- ")) { cur.items.push(line.slice(2).trim()); continue; }
+    if (!cur) summaryLines.push(line);
+  }
+  const totalItems = sections.reduce((acc, s) => acc + s.items.length, 0);
+  return { summary: summaryLines.join(" "), count: declaredCount ?? totalItems, sections };
+}
+
 function updateStats() {
   const allIds = Object.keys(TREE_PERSONS);
   const lowCount = allIds.filter(id => getConf(id) < 60).length;
   document.getElementById("stat-persons").textContent = allIds.length;
   document.getElementById("stat-families").textContent = Object.keys(TREE_FAMILIES).length;
   document.getElementById("stat-flagged").textContent = lowCount;
+  const auditVal = [...document.querySelectorAll(".stats .stat")].find(el => !el.querySelector("#stat-persons, #stat-families, #stat-flagged"))?.querySelector(".val");
+  const auditData = parseAuditReport();
+  if (auditVal && auditData) auditVal.textContent = auditData.count;
 }
 
 // ---- Tree View Rendering ----
@@ -1411,6 +1647,15 @@ document.getElementById("tree-container").addEventListener("click", e => {
   }
 });
 
+document.getElementById("tree-container").addEventListener("dblclick", e => {
+  if (e.target.closest("[data-toggle]")) return;
+  const row = e.target.closest("[data-pid]");
+  if (!row || !row.dataset.pid) return;
+  e.preventDefault();
+  if (window.getSelection) window.getSelection().removeAllRanges();
+  jumpToTreePerson(row.dataset.pid);
+});
+
 function selectPerson(pid) {
   selectedId = pid;
   const p = TREE_PERSONS[pid];
@@ -1511,7 +1756,7 @@ document.getElementById("btn-collapse-all").addEventListener("click", () => {
 
 let currentStatus = "all";
 let currentMinProb = 0;
-let sortKey = "prob";
+let sortKey = "date";
 let sortDir = -1;
 
 const tbody = document.getElementById("findings-body");
@@ -1623,7 +1868,7 @@ function renderFindings() {
   tbody.innerHTML = rows.map(f => {
     const whyTxt = findingProbWhy(f);
     return `
-    <tr>
+    <tr data-people="${(`${f.target || ""}`.match(/I\d{4}/g) || []).join(" ")}">
       <td class="find-status-cell">${statusBadge(f.status)}</td>
       <td class="find-title-cell"><span class="cell-label">${tr("Finding / Match")}</span>${mdInline(f.title)}</td>
       <td class="find-value-cell"><span class="cell-label">${tr("Value & What It Establishes")}</span>${mdInline(f.value || "")}</td>
@@ -1643,6 +1888,7 @@ function renderFindings() {
   `;
   }).join("");
   linkPeople(tbody);
+  tbody.querySelectorAll("tr[data-people]").forEach(row => linkHistory(row, row.dataset.people.split(" ")));
 }
 
 const findingsSortSelect = document.getElementById("findings-sort");
@@ -1693,8 +1939,612 @@ searchInput.addEventListener("input", renderFindings);
 function switchTab(name) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+  if (name === "persons") renderPersonsDirectory();
   if (name === "map") initOrRefreshMap();
   if (name === "migrations") initOrRefreshMigMap();
+  updateActiveStatCard();
+}
+
+// ---- All Persons, Families & Audit Directory ----
+let personsDirMode = "persons"; // "persons" | "families" | "audit"
+let personsSortKey = "id";
+let personsSortDir = 1;
+let familiesSortKey = "id";
+let familiesSortDir = 1;
+
+function extractSortYear(dateStr) {
+  const m = String(dateStr || "").match(/\b(1[5-9]\d{2}|20\d{2})\b/);
+  return m ? Number(m[1]) : null;
+}
+
+function getPersonBranch(pid) {
+  if (typeof TREE_STORIES !== "undefined" && TREE_STORIES[pid]?.branch) {
+    return TREE_STORIES[pid].branch;
+  }
+  return "other";
+}
+
+function getFamilyBranch(fam) {
+  const ids = [fam.father, fam.mother, ...(fam.children || []).map(c => c.id)].filter(Boolean);
+  for (const id of ids) {
+    const br = getPersonBranch(id);
+    if (br && br !== "other") return br;
+  }
+  return "other";
+}
+
+function getStatCards() {
+  const cards = [...document.querySelectorAll(".stats .stat")];
+  return {
+    persons: document.getElementById("stat-persons")?.closest(".stat") || null,
+    families: document.getElementById("stat-families")?.closest(".stat") || null,
+    audit: cards.find(el => !el.querySelector("#stat-persons, #stat-families, #stat-flagged")) || null,
+    flagged: document.getElementById("stat-flagged")?.closest(".stat") || null,
+  };
+}
+
+function updateActiveStatCard() {
+  const cards = getStatCards();
+  Object.values(cards).forEach(el => { if (el) el.classList.remove("active"); });
+  if (!document.getElementById("tab-persons")?.classList.contains("active")) return;
+  if (personsDirMode === "families") {
+    cards.families?.classList.add("active");
+  } else if (personsDirMode === "audit") {
+    cards.audit?.classList.add("active");
+  } else if (document.getElementById("persons-conf")?.value === "low") {
+    cards.flagged?.classList.add("active");
+  } else {
+    cards.persons?.classList.add("active");
+  }
+}
+
+function setPersonsDirMode(mode) {
+  const auditAvail = !!parseAuditReport();
+  const next = (mode === "audit" && !auditAvail) ? "persons" : (["persons", "families", "audit"].includes(mode) ? mode : "persons");
+  personsDirMode = next;
+  document.querySelectorAll("#persons-mode button").forEach(b => b.classList.toggle("active", b.dataset.pmode === next));
+  const pWrap = document.getElementById("persons-filters-wrap");
+  const fWrap = document.getElementById("families-filters-wrap");
+  if (pWrap) pWrap.style.display = next === "persons" ? "" : "none";
+  if (fWrap) fWrap.style.display = next === "families" ? "" : "none";
+}
+
+function resetPersonsDirFilters() {
+  const ids = ["persons-search", "persons-branch", "persons-gender", "persons-conf", "persons-tag", "families-branch", "families-filter"];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = el.tagName === "SELECT" ? el.options[0].value : "";
+  });
+}
+
+function hasActivePersonsDirFilter() {
+  if ((document.getElementById("persons-search")?.value || "").trim()) return true;
+  if (personsDirMode === "persons") {
+    return ["persons-branch", "persons-gender", "persons-conf", "persons-tag"].some(id => {
+      const el = document.getElementById(id);
+      return el && el.value !== el.options[0].value;
+    });
+  }
+  if (personsDirMode === "families") {
+    return ["families-branch", "families-filter"].some(id => {
+      const el = document.getElementById(id);
+      return el && el.value !== el.options[0].value;
+    });
+  }
+  return false;
+}
+
+function openPersonsDirectory(opts = {}) {
+  if (opts.resetFilters) resetPersonsDirFilters();
+  setPersonsDirMode(opts.mode || "persons");
+  if (opts.conf !== undefined) {
+    const el = document.getElementById("persons-conf");
+    if (el) el.value = opts.conf;
+  }
+  if (opts.tag !== undefined) {
+    const el = document.getElementById("persons-tag");
+    if (el) el.value = opts.tag;
+  }
+  switchTab("persons");
+}
+
+function focusFamilyRow(fid) {
+  setPersonsDirMode("families");
+  if (!document.getElementById("tab-persons")?.classList.contains("active")) {
+    switchTab("persons");
+  }
+  const sEl = document.getElementById("persons-search");
+  const brEl = document.getElementById("families-branch");
+  const fltEl = document.getElementById("families-filter");
+  if (sEl) sEl.value = "";
+  if (brEl) brEl.value = "all";
+  if (fltEl) fltEl.value = "all";
+  renderPersonsDirectory(fid);
+}
+
+function initStatsCards() {
+  const cards = getStatCards();
+  const wire = (el, handler) => {
+    if (!el) return;
+    el.classList.add("clickable");
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.addEventListener("click", handler);
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handler(); }
+    });
+  };
+  wire(cards.persons, () => openPersonsDirectory({ mode: "persons", resetFilters: true }));
+  wire(cards.families, () => openPersonsDirectory({ mode: "families", resetFilters: true }));
+  wire(cards.audit, () => {
+    if (parseAuditReport()) openPersonsDirectory({ mode: "audit", resetFilters: true });
+    else openMdViewer("results/tree_audit." + "md");
+  });
+  wire(cards.flagged, () => openPersonsDirectory({ mode: "persons", resetFilters: true, conf: "low" }));
+}
+
+function updateStatCardTitles() {
+  const cards = getStatCards();
+  const setTip = (el, key) => {
+    if (!el) return;
+    const label = tr(key);
+    el.setAttribute("title", label);
+    el.setAttribute("aria-label", label);
+  };
+  setTip(cards.persons, "Open all persons list");
+  setTip(cards.families, "Open all families list");
+  setTip(cards.audit, "Open tree audit findings");
+  setTip(cards.flagged, "Open persons with confidence below 60%");
+}
+
+function syncPersonsSortSelect() {
+  const el = document.getElementById("persons-sort");
+  if (!el) return;
+  const key = `${personsSortKey}:${personsSortDir}`;
+  if ([...el.options].some(o => o.value === key)) el.value = key;
+}
+
+function syncFamiliesSortSelect() {
+  const el = document.getElementById("families-sort");
+  if (!el) return;
+  const key = `${familiesSortKey}:${familiesSortDir}`;
+  if ([...el.options].some(o => o.value === key)) el.value = key;
+}
+
+function renderDirPersonLink(pid, showDates = true) {
+  const p = typeof TREE_PERSONS !== "undefined" ? TREE_PERSONS[pid] : null;
+  if (!p) return `<span class="code">${escHtml(pid)}</span>`;
+  const dates = showDates ? [p.birth, p.death].filter(Boolean).map(trDate).join(" – ") : "";
+  const c = getConf(pid);
+  const hasInv = typeof INVESTIGATIONS !== "undefined" && !!INVESTIGATIONS[pid];
+  const hasStory = typeof TREE_STORIES !== "undefined" && !!TREE_STORIES[pid];
+  return `
+    <span class="target-link" onclick="jumpToTreePerson('${pid}')" title="${escHtml(tr("Показать в древе"))}"><strong>${escHtml(p.name)}</strong></span>
+    <span class="code">${pid}</span>
+    <span class="conf-pill ${confClass(c)}">${c}%</span>
+    ${dates ? `<span class="dates-tag">(${escHtml(dates)})</span>` : ""}
+    ${hasStory ? ` · <span class="target-link" style="font-size:0.76rem" onclick="openStoryTab('${pid}')">${tr("история")}</span>` : ""}
+    ${hasInv ? ` · <span class="target-link" style="font-size:0.76rem" onclick="openInvestigationTab('${pid}')">${tr("досье")}</span>` : ""}
+  `;
+}
+
+function renderPersonsDirectory(highlightFamId = "") {
+  const body = document.getElementById("persons-dir-body");
+  const countNote = document.getElementById("persons-count");
+  const resetBtn = document.getElementById("persons-reset");
+  if (!body || typeof TREE_PERSONS === "undefined") return;
+  setPersonsDirMode(personsDirMode);
+  updateActiveStatCard();
+  if (resetBtn) resetBtn.style.display = hasActivePersonsDirFilter() ? "" : "none";
+
+  if (personsDirMode === "families") {
+    renderFamiliesTable(body, countNote, highlightFamId);
+  } else if (personsDirMode === "audit") {
+    renderAuditDirectory(body, countNote);
+  } else {
+    renderPersonsTable(body, countNote);
+  }
+}
+
+function renderPersonsTable(body, countNote) {
+  const q = (document.getElementById("persons-search")?.value || "").trim().toLowerCase();
+  const br = document.getElementById("persons-branch")?.value || "all";
+  const gender = document.getElementById("persons-gender")?.value || "all";
+  const confFlt = document.getElementById("persons-conf")?.value || "all";
+  const tagFlt = document.getElementById("persons-tag")?.value || "all";
+
+  const allPersons = Object.values(TREE_PERSONS);
+  const filtered = allPersons.filter(p => {
+    const pBranch = getPersonBranch(p.id);
+    if (br !== "all" && pBranch !== br) return false;
+    if (gender !== "all" && p.gender !== gender) return false;
+    const c = getConf(p.id);
+    if (confFlt === "100" && c < 100) return false;
+    if (confFlt === "85-99" && (c < 85 || c >= 100)) return false;
+    if (confFlt === "60-84" && (c < 60 || c >= 85)) return false;
+    if (confFlt === "low" && c >= 60) return false;
+
+    const hasInv = typeof INVESTIGATIONS !== "undefined" && !!INVESTIGATIONS[p.id];
+    const artCount = typeof TREE_STORIES !== "undefined" ? (TREE_STORIES[p.id]?.artifacts?.length || 0) : 0;
+    if (tagFlt === "has-inv" && !hasInv) return false;
+    if (tagFlt === "has-art" && !artCount) return false;
+    if (tagFlt === "has-notes" && !(p.notes && p.notes.length)) return false;
+    if (tagFlt === "no-birth" && p.birth) return false;
+    if (tagFlt === "incomplete-name" && p.given && p.surname) return false;
+
+    if (q) {
+      const hay = [
+        p.id, p.name, p.surname, p.given, p.patronymic,
+        ...(p.altNames || []), p.birth, p.birthPlace, p.death, p.deathPlace,
+        ...(p.parentFams || []), ...(p.fams || []),
+        ...(p.notes || []), p.confidenceReason || "",
+        BRANCH_LABELS[pBranch] || ""
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const cmpYear = (aStr, bStr, dir) => {
+    const ya = extractSortYear(aStr);
+    const yb = extractSortYear(bStr);
+    if (ya === null && yb === null) return 0;
+    if (ya === null) return 1;
+    if (yb === null) return -1;
+    return (ya - yb) * dir;
+  };
+
+  filtered.sort((a, b) => {
+    let diff = 0;
+    if (personsSortKey === "id") diff = a.id.localeCompare(b.id) * personsSortDir;
+    else if (personsSortKey === "name") diff = (a.name || "").localeCompare(b.name || "", "ru") * personsSortDir;
+    else if (personsSortKey === "birth") diff = cmpYear(a.birth, b.birth, personsSortDir);
+    else if (personsSortKey === "death") diff = cmpYear(a.death, b.death, personsSortDir);
+    else if (personsSortKey === "conf") diff = (getConf(a.id) - getConf(b.id)) * personsSortDir;
+    return diff || a.id.localeCompare(b.id);
+  });
+
+  if (countNote) countNote.textContent = tr("Showing {n} of {total}", { n: filtered.length, total: allPersons.length });
+
+  if (!filtered.length) {
+    body.innerHTML = `<div class="card"><p style="color:var(--muted);margin:0">${tr("No persons match the current filter.")}</p></div>`;
+    return;
+  }
+
+  const sortArrow = k => personsSortKey === k ? (personsSortDir === 1 ? " &#9652;" : " &#9662;") : "";
+  const rowsHtml = filtered.map(p => {
+    const c = getConf(p.id);
+    const rawRsn = getReason(p.id) || "";
+    const shortRsn = rawRsn.replace(/^Почему\s+\d+%\s*\([^)]*\):\s*/i, "");
+    const pBranch = getPersonBranch(p.id);
+    const brCol = (typeof BRANCH_COLORS !== "undefined" && BRANCH_COLORS[pBranch]) || "#94a3b8";
+    const brLbl = tr(BRANCH_LABELS[pBranch] || "") || pBranch;
+    const hasInv = typeof INVESTIGATIONS !== "undefined" && !!INVESTIGATIONS[p.id];
+    const hasStory = typeof TREE_STORIES !== "undefined" && !!TREE_STORIES[p.id];
+    const artCount = typeof TREE_STORIES !== "undefined" ? (TREE_STORIES[p.id]?.artifacts?.length || 0) : 0;
+
+    const parentParts = (p.parentFams || []).map(fid => {
+      const f = TREE_FAMILIES[fid];
+      if (!f) return "";
+      const members = [f.father, f.mother].filter(Boolean).map(mid => {
+        const mp = TREE_PERSONS[mid];
+        return `<span class="target-link" onclick="jumpToTreePerson('${mid}')" title="${escHtml(tr("Показать в древе"))}">${escHtml(mp ? mp.name : mid)}</span>`;
+      }).join(" + ");
+      return `<div style="margin-bottom:3px"><span class="dir-chip" onclick="focusFamilyRow('${fid}')" title="${escHtml(tr("Open family {id}", { id: fid }))}">${fid}</span> <span style="color:var(--muted);font-size:0.75rem">${tr("Parents")}:</span> ${members || "—"}</div>`;
+    }).join("");
+
+    const ownFamParts = (p.fams || []).map(fid => {
+      const f = TREE_FAMILIES[fid];
+      if (!f) return "";
+      const spId = f.father === p.id ? f.mother : f.father;
+      const sp = spId && TREE_PERSONS[spId];
+      const spHtml = sp ? `⚭ <span class="target-link" onclick="jumpToTreePerson('${spId}')" title="${escHtml(tr("Показать в древе"))}">${escHtml(sp.name)}</span>` : "";
+      const kids = f.children || [];
+      const kidsTip = kids.map(ch => TREE_PERSONS[ch.id]?.name || ch.id).join(", ");
+      const kidsHtml = kids.length ? `<span style="color:var(--muted);font-size:0.76rem" title="${escHtml(kidsTip)}"> · ${tr("Children")}: <strong>${kids.length}</strong></span>` : "";
+      return `<div style="margin-bottom:3px"><span class="dir-chip" onclick="focusFamilyRow('${fid}')" title="${escHtml(tr("Open family {id}", { id: fid }))}">${fid}</span> ${spHtml}${kidsHtml}</div>`;
+    }).join("");
+
+    const noteInSearch = q && (p.notes || []).join(" ").toLowerCase().includes(q)
+      && !(p.id + " " + p.name + " " + (p.altNames || []).join(" ") + " " + p.birthPlace + " " + p.deathPlace).toLowerCase().includes(q);
+    const notesHtml = (p.notes && p.notes.length)
+      ? `<details class="dir-note-toggle"${noteInSearch ? " open" : ""}><summary>${tr("Notes ({n})", { n: p.notes.length })}</summary><div class="note-box">${p.notes.map(n => mdInline(n)).join('<hr style="border:none;border-top:1px dashed var(--border);margin:6px 0">')}</div></details>`
+      : "";
+
+    const bDate = trDate(p.birth);
+    const dDate = trDate(p.death);
+    return `
+      <tr>
+        <td class="dir-id-cell" style="white-space:nowrap">
+          <span class="map-dot" style="background:${brCol}" title="${escHtml(brLbl)}"></span>
+          <span class="code">${p.id}</span>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:3px">${escHtml(trGender(p.gender))}</div>
+        </td>
+        <td>
+          <span class="cell-label">${tr("Person / Name")}</span>
+          <div>
+            <span class="target-link" onclick="jumpToTreePerson('${p.id}')" style="font-weight:700;color:var(--text)" title="${escHtml(tr("Показать в древе"))}">${escHtml(p.name || p.id)}</span>
+            ${hasInv ? ` <span class="badge b-applied" style="font-size:0.68rem;padding:1px 6px">${tr("Досье")}</span>` : ""}
+            ${artCount ? ` <span class="badge b-archival" style="font-size:0.68rem;padding:1px 6px">${tr("Artifacts: {n}", { n: artCount })}</span>` : ""}
+          </div>
+          ${(p.altNames && p.altNames.length) ? `<div style="font-size:0.76rem;color:var(--muted);margin-top:2px">${tr("Also:")} ${escHtml(p.altNames.join("; "))}</div>` : ""}
+          <div style="font-size:0.74rem;color:var(--muted);margin-top:2px">${escHtml(brLbl)}</div>
+          ${notesHtml}
+        </td>
+        <td>
+          <span class="cell-label">${tr("Birth")}</span>
+          ${bDate ? `<div style="font-weight:600">${escHtml(bDate)}</div>` : `<div style="color:var(--muted)">—</div>`}
+          ${p.birthPlace ? `<div style="font-size:0.78rem;color:var(--muted)">${escHtml(p.birthPlace)}</div>` : ""}
+        </td>
+        <td>
+          <span class="cell-label">${tr("Death")}</span>
+          ${dDate ? `<div style="font-weight:600">${escHtml(dDate)}</div>` : `<div style="color:var(--muted)">—</div>`}
+          ${p.deathPlace ? `<div style="font-size:0.78rem;color:var(--muted)">${escHtml(p.deathPlace)}</div>` : ""}
+        </td>
+        <td style="font-size:0.81rem">
+          <span class="cell-label">${tr("Family Links")}</span>
+          ${parentParts}${ownFamParts}
+          ${(!parentParts && !ownFamParts) ? `<span style="color:var(--muted)">—</span>` : ""}
+        </td>
+        <td class="dir-conf-cell" style="max-width:260px">
+          <span class="cell-label">${tr("Confidence")}</span>
+          <span class="conf-pill ${confClass(c)}" title="${escHtml(rawRsn)}">${c}%</span>
+          ${shortRsn ? `<div style="font-size:0.73rem;color:var(--muted);margin-top:4px;line-height:1.3">${mdInline(shortRsn)}</div>` : ""}
+        </td>
+        <td class="dir-actions-cell">
+          <span class="cell-label">${tr("Actions")}</span>
+          <div class="dir-actions">
+            <button type="button" onclick="jumpToTreePerson('${p.id}')">${tr("Tree")}</button>
+            ${hasStory ? `<button type="button" onclick="openStoryTab('${p.id}')" style="border-color:var(--green);color:var(--green)">${tr("История")}</button>` : ""}
+            ${hasInv ? `<button type="button" onclick="openInvestigationTab('${p.id}')" style="border-color:var(--accent);color:var(--accent)">${tr("Досье")}</button>` : ""}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  body.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-psort="id">ID${sortArrow("id")}</th>
+            <th data-psort="name">${tr("Person / Name")}${sortArrow("name")}</th>
+            <th data-psort="birth">${tr("Birth")}${sortArrow("birth")}</th>
+            <th data-psort="death">${tr("Death")}${sortArrow("death")}</th>
+            <th style="cursor:default">${tr("Family Links")}</th>
+            <th data-psort="conf">${tr("Confidence")}${sortArrow("conf")}</th>
+            <th style="cursor:default">${tr("Actions")}</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+  body.querySelectorAll("th[data-psort]").forEach(th => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.psort;
+      if (personsSortKey === k) personsSortDir *= -1;
+      else { personsSortKey = k; personsSortDir = k === "conf" ? -1 : 1; }
+      syncPersonsSortSelect();
+      renderPersonsDirectory();
+    });
+  });
+  linkPeople(body);
+}
+
+function renderFamiliesTable(body, countNote, highlightFamId = "") {
+  if (typeof TREE_FAMILIES === "undefined") return;
+  const q = (document.getElementById("persons-search")?.value || "").trim().toLowerCase();
+  const br = document.getElementById("families-branch")?.value || "all";
+  const flt = document.getElementById("families-filter")?.value || "all";
+
+  const allFams = Object.values(TREE_FAMILIES);
+  const filtered = allFams.filter(fam => {
+    const fBranch = getFamilyBranch(fam);
+    if (br !== "all" && fBranch !== br) return false;
+    const kids = fam.children || [];
+    if (flt === "with-notes" && !(fam.notes && fam.notes.length)) return false;
+    if (flt === "stepchild" && !kids.some(ch => (ch.frel && ch.frel !== "Birth") || (ch.mrel && ch.mrel !== "Birth"))) return false;
+    if (flt === "incomplete" && fam.father && fam.mother) return false;
+    if (flt === "no-children" && kids.length > 0) return false;
+
+    if (q) {
+      const members = [fam.father, fam.mother, ...kids.map(c => c.id)]
+        .map(id => TREE_PERSONS[id])
+        .filter(Boolean)
+        .map(p => `${p.id} ${p.name} ${(p.altNames || []).join(" ")} ${p.birth} ${p.birthPlace} ${p.death} ${p.deathPlace}`);
+      const hay = [fam.id, ...members, ...(fam.notes || []), BRANCH_LABELS[fBranch] || ""].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const famMinYear = fam => {
+    const yrs = [fam.father, fam.mother, ...(fam.children || []).map(c => c.id)]
+      .map(id => extractSortYear(TREE_PERSONS[id]?.birth))
+      .filter(y => y !== null);
+    return yrs.length ? Math.min(...yrs) : null;
+  };
+
+  filtered.sort((a, b) => {
+    let diff = 0;
+    if (familiesSortKey === "id") diff = a.id.localeCompare(b.id) * familiesSortDir;
+    else if (familiesSortKey === "children") diff = ((a.children?.length || 0) - (b.children?.length || 0)) * familiesSortDir;
+    else if (familiesSortKey === "year") {
+      const ya = famMinYear(a), yb = famMinYear(b);
+      if (ya === null && yb === null) diff = 0;
+      else if (ya === null) diff = 1;
+      else if (yb === null) diff = -1;
+      else diff = (ya - yb) * familiesSortDir;
+    }
+    return diff || a.id.localeCompare(b.id);
+  });
+
+  if (countNote) countNote.textContent = tr("Showing {n} of {total}", { n: filtered.length, total: allFams.length });
+
+  if (!filtered.length) {
+    body.innerHTML = `<div class="card"><p style="color:var(--muted);margin:0">${tr("No families match the current filter.")}</p></div>`;
+    return;
+  }
+
+  const sortArrow = k => familiesSortKey === k ? (familiesSortDir === 1 ? " &#9652;" : " &#9662;") : "";
+  const rowsHtml = filtered.map(fam => {
+    const fBranch = getFamilyBranch(fam);
+    const brCol = (typeof BRANCH_COLORS !== "undefined" && BRANCH_COLORS[fBranch]) || "#94a3b8";
+    const brLbl = tr(BRANCH_LABELS[fBranch] || "") || fBranch;
+    const kids = fam.children || [];
+    const jumpTarget = fam.father || fam.mother || kids[0]?.id || "";
+    const kidsHtml = kids.length
+      ? `<ul style="margin:0;padding-left:18px;font-size:0.81rem">${kids.map(ch => {
+          const isStep = (ch.frel && ch.frel !== "Birth") || (ch.mrel && ch.mrel !== "Birth");
+          return `<li style="margin-bottom:3px">${renderDirPersonLink(ch.id)}${isStep ? ` <span class="badge b-archival" style="font-size:0.68rem;padding:1px 6px">${tr("stepchild")}</span>` : ""}</li>`;
+        }).join("")}</ul>`
+      : `<span style="color:var(--muted)">—</span>`;
+    const notesHtml = (fam.notes && fam.notes.length)
+      ? fam.notes.map(n => `<div style="margin-bottom:5px;font-size:0.8rem">${mdInline(n)}</div>`).join("")
+      : `<span style="color:var(--muted)">—</span>`;
+    const hl = highlightFamId && highlightFamId === fam.id ? " dir-row-highlight" : "";
+    return `
+      <tr id="fam-row-${fam.id}" class="${hl}">
+        <td class="dir-id-cell" style="white-space:nowrap">
+          <span class="map-dot" style="background:${brCol}" title="${escHtml(brLbl)}"></span>
+          <span class="code">${fam.id}</span>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:3px">${escHtml(brLbl)}</div>
+        </td>
+        <td style="font-size:0.82rem">
+          <span class="cell-label">${tr("Father / Husband")}</span>
+          ${fam.father ? renderDirPersonLink(fam.father) : `<span style="color:var(--muted)">—</span>`}
+        </td>
+        <td style="font-size:0.82rem">
+          <span class="cell-label">${tr("Mother / Wife")}</span>
+          ${fam.mother ? renderDirPersonLink(fam.mother) : `<span style="color:var(--muted)">—</span>`}
+        </td>
+        <td>
+          <span class="cell-label">${tr("Children")} (${kids.length})</span>
+          ${kidsHtml}
+        </td>
+        <td>
+          <span class="cell-label">${tr("Notes")}</span>
+          ${notesHtml}
+        </td>
+        <td class="dir-actions-cell">
+          <span class="cell-label">${tr("Actions")}</span>
+          <div class="dir-actions">
+            ${jumpTarget ? `<button type="button" onclick="jumpToTreePerson('${jumpTarget}')">${tr("Tree")}</button>` : ""}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  body.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-fsort="id">ID${sortArrow("id")}</th>
+            <th style="cursor:default">${tr("Father / Husband")}</th>
+            <th style="cursor:default">${tr("Mother / Wife")}</th>
+            <th data-fsort="children">${tr("Children")}${sortArrow("children")}</th>
+            <th style="cursor:default">${tr("Notes")}</th>
+            <th style="cursor:default">${tr("Actions")}</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+  body.querySelectorAll("th[data-fsort]").forEach(th => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.fsort;
+      if (familiesSortKey === k) familiesSortDir *= -1;
+      else { familiesSortKey = k; familiesSortDir = k === "children" ? -1 : 1; }
+      syncFamiliesSortSelect();
+      renderPersonsDirectory();
+    });
+  });
+  linkPeople(body);
+  if (highlightFamId) {
+    document.getElementById(`fam-row-${highlightFamId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function renderAuditDirectory(body, countNote) {
+  const audit = parseAuditReport();
+  if (!audit) {
+    if (countNote) countNote.textContent = "";
+    body.innerHTML = `<div class="card"><a class="res-link" href="results/tree_audit.md">${tr("Open audit report")} ↗</a></div>`;
+    return;
+  }
+  const q = (document.getElementById("persons-search")?.value || "").trim().toLowerCase();
+  const sections = audit.sections
+    .map(sec => {
+      const items = sec.items.filter(it => !q || `${sec.heading} ${it}`.toLowerCase().includes(q));
+      return items.length ? { heading: sec.heading, items } : null;
+    })
+    .filter(Boolean);
+  const shownCount = sections.reduce((acc, s) => acc + s.items.length, 0);
+  if (countNote) countNote.textContent = tr("Showing {n} of {total}", { n: shownCount, total: audit.count });
+
+  const formatHeading = raw => {
+    const m = raw.match(/^(.*?)\s*\((\d+)\)\s*$/);
+    return m ? `${tr(m[1])} (${m[2]})` : tr(raw);
+  };
+  const renderItem = raw => {
+    let html = mdInline(raw);
+    html = html.replace(/\b(F\d{4})\b/g, fid => `<span class="dir-chip" onclick="focusFamilyRow('${fid}')" title="${escHtml(tr("Open family {id}", { id: fid }))}">${fid}</span>`);
+    const extraBtn = /no birth date/i.test(raw)
+      ? ` <button type="button" onclick="openPersonsDirectory({ mode: 'persons', resetFilters: true, tag: 'no-birth' })" style="margin-left:6px;padding:2px 8px;font-size:0.74rem">${tr("Show these persons")}</button>`
+      : "";
+    return `<li>${html}${extraBtn}</li>`;
+  };
+
+  body.innerHTML = `
+    <div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div style="font-size:0.9rem">${escHtml(audit.summary)}</div>
+      <a class="res-link" href="results/tree_audit.md" style="padding:5px 10px">${tr("Open audit report")} ↗</a>
+    </div>
+    ${sections.length
+      ? `<div class="dir-audit-grid">${sections.map(sec => `
+          <div class="card">
+            <h3>${escHtml(formatHeading(sec.heading))}</h3>
+            <ul class="dir-audit-list">${sec.items.map(renderItem).join("")}</ul>
+          </div>`).join("")}</div>`
+      : `<div class="card"><p style="color:var(--muted);margin:0">${tr("No audit items match the current filter.")}</p></div>`}
+  `;
+  linkPeople(body);
+}
+
+function initPersonsDirectory() {
+  document.querySelectorAll("#persons-mode button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      setPersonsDirMode(btn.dataset.pmode);
+      renderPersonsDirectory();
+    });
+  });
+  document.getElementById("persons-search")?.addEventListener("input", () => renderPersonsDirectory());
+  ["persons-branch", "persons-gender", "persons-conf", "persons-tag", "families-branch", "families-filter"].forEach(id => {
+    document.getElementById(id)?.addEventListener("change", () => renderPersonsDirectory());
+  });
+  document.getElementById("persons-sort")?.addEventListener("change", e => {
+    const [k, d] = e.target.value.split(":");
+    personsSortKey = k;
+    personsSortDir = Number(d);
+    renderPersonsDirectory();
+  });
+  document.getElementById("families-sort")?.addEventListener("change", e => {
+    const [k, d] = e.target.value.split(":");
+    familiesSortKey = k;
+    familiesSortDir = Number(d);
+    renderPersonsDirectory();
+  });
+  document.getElementById("persons-reset")?.addEventListener("click", () => {
+    resetPersonsDirFilters();
+    renderPersonsDirectory();
+  });
+  renderPersonsDirectory();
 }
 
 function jumpToTreePerson(pid) {
@@ -1703,6 +2553,8 @@ function jumpToTreePerson(pid) {
   collapsed.clear();
   fitModeToRoot();
   selectPerson(pid);
+  if (treeView === "chart") centerOnPerson(pid, true);
+  else treeBox.scrollTop = 0;
 }
 
 function openInvestigationTab(pid) {
@@ -2852,11 +3704,16 @@ function initPhotoGallery() {
   const modal = document.getElementById("photo-modal");
   if (sEl) sEl.addEventListener("input", renderPhotoGallery);
   if (fEl) fEl.addEventListener("change", renderPhotoGallery);
-  if (modal) modal.addEventListener("click", closePhotoModal);
+  if (modal) modal.addEventListener("click", e => { if (e.target === modal) closePhotoModal(); });
   renderPhotoGallery();
 }
 
 document.addEventListener("keydown", e => {
+  const mdModal = document.getElementById("md-modal");
+  if (mdModal && mdModal.classList.contains("open")) {
+    if (e.key === "Escape") closeMdViewer();
+    return;
+  }
   const modal = document.getElementById("photo-modal");
   if (!modal || !modal.classList.contains("open")) return;
   if (e.key === "Escape") closePhotoModal();
@@ -3343,7 +4200,10 @@ function renderMigrationDetail() {
 }
 
 const HISTORY = typeof HISTORY_ARTICLES === "undefined" ? [] : HISTORY_ARTICLES;
-HISTORY.forEach(a => { a.rx = a.patterns.map(p => new RegExp(p, "i")); });
+HISTORY.forEach(a => {
+  a.rxAnywhere = (a.patternsAnywhere || []).map(p => new RegExp(p, "i"));
+  a.rx = a.patterns.map(p => new RegExp(p, "i")).concat(a.rxAnywhere);
+});
 let historyReturn = null; // where the reader came from: { tab, y, label }
 
 function historyFor(pids) {
@@ -3362,9 +4222,10 @@ function historyCard(pid) {
 }
 
 // Turns the phrases of an article into links to it: the first occurrence in every card (or timeline row),
-// only in texts about the people the article names.
+// in texts about the people the article names; its unambiguous phrases (`Anywhere`) link in every text.
 function linkHistory(root, pids) {
-  const articles = historyFor(pids);
+  const own = new Set(historyFor(pids));
+  const articles = HISTORY.map(a => ({ slug: a.slug, title: a.title, rx: own.has(a) ? a.rx : a.rxAnywhere })).filter(a => a.rx.length);
   if (!articles.length) return;
   const done = new Map(); // block -> slugs already linked there
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -3435,21 +4296,353 @@ function linkPeople(root) {
   });
 }
 
+// ---- Built-in Markdown Viewer Modal ----
+const mdViewerStack = [];
+let currentMdDocPath = null;
+
+function resolveMdRepoPath(baseFile, rawHref) {
+  const clean = String(rawHref || "").split("#")[0].split("?")[0].replace(/^\.\//, "");
+  if (!clean) return "";
+  const baseParts = baseFile ? baseFile.split("/").slice(0, -1) : [];
+  const stack = [...baseParts];
+  clean.split("/").forEach(seg => {
+    if (!seg || seg === ".") return;
+    if (seg === "..") { if (stack.length) stack.pop(); }
+    else stack.push(seg);
+  });
+  let joined = stack.join("/");
+  if (joined && !/\.[a-z0-9]+$/i.test(joined) && typeof MD_DOCS !== "undefined") {
+    const asReadme = joined.replace(/\/+$/, "") + "/README.md";
+    if (MD_DOCS[asReadme]) joined = asReadme;
+  }
+  return joined;
+}
+
+function splitMdTableRow(line) {
+  const s = String(line || "").trim().replace(/^\|/, "").replace(/\|$/, "");
+  const cells = [];
+  let cur = "";
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "\\" && s[i + 1] === "|") { cur += "|"; i++; }
+    else if (s[i] === "|") { cells.push(cur.trim()); cur = ""; }
+    else cur += s[i];
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+
+function mdHeadingSlug(text) {
+  const plain = String(text || "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "");
+  return plain.toLowerCase().replace(/[^\w\u0400-\u04ff\- ]+/g, "").trim().replace(/\s+/g, "-");
+}
+
+function mdViewerInline(rawText, baseFile) {
+  const kept = [];
+  const stash = html => `\u0001${kept.push(html) - 1}\u0002`;
+  let text = linkifySources(String(rawText || ""));
+  text = text.replace(/(`+)([^`\n]+?)\1/g, (_, _ticks, code) => stash(`<code>${escHtml(code.trim())}</code>`));
+  text = escHtml(text).replace(/&lt;br\s*\/?&gt;/gi, "<br>");
+
+  const handleLink = (isImg, label, url) => {
+    const trimmedUrl = String(url || "").trim();
+    if (isImg) {
+      const src = /^https?:\/\//i.test(trimmedUrl) ? trimmedUrl : resolveMdRepoPath(baseFile, trimmedUrl);
+      return stash(`<img src="${src}" alt="${label}" loading="lazy">`);
+    }
+    if (trimmedUrl.startsWith("#")) {
+      return stash(`<a href="${trimmedUrl}">`) + label + stash("</a>");
+    }
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(trimmedUrl)) {
+      return stash(`<a href="${trimmedUrl}" target="_blank" rel="noopener noreferrer">`) + label + stash("</a>");
+    }
+    const [pOnly, hOnly] = trimmedUrl.split("#");
+    const resolved = resolveMdRepoPath(baseFile, pOnly);
+    if (/\.md$/i.test(resolved) || (typeof MD_DOCS !== "undefined" && MD_DOCS[resolved])) {
+      const h = hOnly ? `#${hOnly}` : "";
+      return stash(`<a href="${resolved}${h}" data-md-href="${resolved}" data-md-hash="${hOnly || ""}">`) + label + stash("</a>");
+    }
+    return stash(`<a href="${resolved}" target="_blank" rel="noopener noreferrer">`) + label + stash("</a>");
+  };
+
+  for (let pass = 0; pass < 2; pass++) {
+    text = text.replace(/(!?)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(((?:[^()\s]|\([^()]*\))+)\)/g, (_, bang, label, url) => handleLink(bang === "!", label, url));
+  }
+  text = text.replace(/https?:\/\/(?:[^\s<>()\u0001\u0002]|\([^\s()]*\))+/g, raw => {
+    const clean = raw.replace(/[.,;:!?»]+$/, "");
+    const tail = raw.slice(clean.length);
+    return stash(`<a href="${clean}" target="_blank" rel="noopener noreferrer">${clean}</a>`) + tail;
+  });
+  text = text.replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>");
+  text = text.replace(/~~([^~]+?)~~/g, "<del>$1</del>");
+  text = text.replace(/(^|[\s(«])\*([^\s*][^*]*?)\*(?=$|[\s.,;:!?»)])/g, "$1<em>$2</em>");
+  text = text.replace(/(^|[\s(«])_([^\s_][^_\n]*?)_(?=$|[\s.,;:!?»)])/g, "$1<em>$2</em>");
+  while (text.includes("\u0001")) {
+    text = text.replace(/\u0001(\d+)\u0002/g, (_, idx) => kept[Number(idx)]);
+  }
+  return text;
+}
+
+function renderMdToHtml(mdText, baseFile) {
+  const lines = String(mdText || "").replace(/\r\n?/g, "\n").split("\n");
+  const out = [];
+  const para = [];
+  const lists = [];
+  const run = s => mdViewerInline(s, baseFile);
+  const flushPara = () => {
+    if (!para.length) return;
+    out.push(`<p>${run(para.join(" "))}</p>`);
+    para.length = 0;
+  };
+  const closeLists = (indent = -1) => {
+    while (lists.length && lists[lists.length - 1].indent > indent) {
+      out.push(`</li></${lists.pop().tag}>`);
+    }
+  };
+  const newBlockRx = /^\s*(?:[-*+]\s|\d+[.)]\s|#{1,6}\s|```|\||>|([-*_])(?:\s*\1){2,}\s*$)/;
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const s = raw.trim();
+    const indent = raw.length - raw.trimStart().length;
+
+    if (s.startsWith("```")) {
+      flushPara();
+      closeLists();
+      const code = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        code.push(lines[i]);
+        i++;
+      }
+      out.push(`<pre><code>${escHtml(code.join("\n"))}</code></pre>`);
+      continue;
+    }
+    if (!s) {
+      flushPara();
+      const nextLine = lines.slice(i + 1).find(x => x.trim());
+      if (!nextLine || !/^\s+(?:\S)|^\s*(?:[-*+]|\d+[.)])\s/.test(nextLine)) closeLists();
+      continue;
+    }
+    const hm = s.match(/^(#{1,6})\s+(.*)$/);
+    if (hm) {
+      flushPara();
+      closeLists();
+      const lvl = hm[1].length;
+      const slug = mdHeadingSlug(hm[2]);
+      out.push(`<h${lvl}${slug ? ` id="${escHtml(slug)}"` : ""}>${run(hm[2])}</h${lvl}>`);
+      continue;
+    }
+    if (/^(?:([-*_])(?:\s*\1){2,})$/.test(s)) {
+      flushPara();
+      closeLists();
+      out.push("<hr>");
+      continue;
+    }
+    if (s.startsWith("|") && i + 1 < lines.length && /^\|?[\s:|-]*-[\s:|-]*$/.test(lines[i + 1].trim())) {
+      flushPara();
+      closeLists();
+      const headers = splitMdTableRow(s);
+      const aligns = splitMdTableRow(lines[i + 1].trim()).map(c =>
+        c.startsWith(":") && c.endsWith(":") ? "center" : c.endsWith(":") ? "right" : "left"
+      );
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        bodyRows.push(splitMdTableRow(lines[i].trim()));
+        i++;
+      }
+      i--;
+      const thHtml = headers.map((c, idx) => `<th style="text-align:${aligns[idx] || "left"}">${run(c)}</th>`).join("");
+      const tbHtml = bodyRows.map(r => `<tr>${headers.map((_, idx) => `<td style="text-align:${aligns[idx] || "left"}">${run(r[idx] || "")}</td>`).join("")}</tr>`).join("");
+      out.push(`<div class="table-wrap"><table><thead><tr>${thHtml}</tr></thead><tbody>${tbHtml}</tbody></table></div>`);
+      continue;
+    }
+    if (s.startsWith(">")) {
+      flushPara();
+      closeLists();
+      const qLines = [];
+      while (i < lines.length && lines[i].trim().startsWith(">")) {
+        qLines.push(lines[i].replace(/^\s*>\s?/, ""));
+        i++;
+      }
+      i--;
+      let qCls = "";
+      if (qLines[0] && /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i.test(qLines[0].trim())) {
+        const tagMatch = qLines[0].trim().match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/i);
+        qCls = /WARNING|CAUTION/i.test(tagMatch[1]) ? "md-alert-warn" : "md-alert-note";
+        qLines[0] = `**${tagMatch[1].toUpperCase()}:** ${tagMatch[2] || ""}`.trim();
+      }
+      out.push(`<blockquote${qCls ? ` class="${qCls}"` : ""}>${renderMdToHtml(qLines.join("\n"), baseFile)}</blockquote>`);
+      continue;
+    }
+    const lm = s.match(/^([-*+]|\d+[.)])\s+(.*)$/);
+    if (lm) {
+      flushPara();
+      const tag = /\d/.test(lm[1][0]) ? "ol" : "ul";
+      closeLists(indent);
+      if (lists.length && lists[lists.length - 1].indent === indent && lists[lists.length - 1].tag === tag) {
+        out.push("</li>");
+      } else {
+        const startAttr = tag === "ol" ? ` start="${parseInt(lm[1], 10)}"` : "";
+        out.push(`<${tag}${startAttr}>`);
+        lists.push({ indent, tag });
+      }
+      let itemText = lm[2].replace(/^\[ \]\s+/, "☐ ").replace(/^\[[xX]\]\s+/, "☑ ");
+      while (i + 1 < lines.length && lines[i + 1].trim() && !newBlockRx.test(lines[i + 1])) {
+        i++;
+        itemText += " " + lines[i].trim();
+      }
+      out.push(`<li>${run(itemText)}`);
+      continue;
+    }
+    para.push(s);
+  }
+  flushPara();
+  closeLists();
+  return out.join("\n");
+}
+
+function renderMdModalContent(normPath, mdText, hashPart, fallbackTitle) {
+  const modal = document.getElementById("md-modal");
+  const body = document.getElementById("md-modal-body");
+  if (!modal || !body) return;
+  const h1 = (String(mdText || "").match(/^#\s+(.+)$/m) || [])[1];
+  const titleText = h1
+    ? h1.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "")
+    : (fallbackTitle || normPath.split("/").pop() || tr("Просмотр документа"));
+  const backBtn = mdViewerStack.length
+    ? `<button type="button" onclick="stepMdBack()">${tr("← Назад")}</button>`
+    : "";
+  const htmlBody = renderMdToHtml(mdText, normPath);
+  body.innerHTML = `
+    <div class="md-modal-head">
+      <div>
+        <h2 id="md-modal-title" style="margin:0;font-size:1.14rem">${escHtml(titleText)}</h2>
+        <div style="margin-top:4px;font-size:0.78rem;color:var(--muted)"><span class="code">${escHtml(normPath)}</span></div>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+        ${backBtn}
+        <a class="res-link" href="${escHtml(normPath)}" data-md-raw="1" target="_blank" rel="noopener noreferrer" style="padding:5px 9px">${tr("Открыть исходник")} ↗</a>
+        <button type="button" onclick="closeMdViewer()" style="border-color:var(--red);color:#fca5a5">${tr("Закрыть")} ✕</button>
+      </div>
+    </div>
+    <article class="md-article">${htmlBody}</article>
+  `;
+  const articleEl = body.querySelector(".md-article");
+  if (articleEl) {
+    linkPeople(articleEl);
+    if (!normPath.startsWith("history/")) linkHistory(articleEl, normPath.match(/I\d{4}/g) || []);
+  }
+  modal.classList.add("open");
+  if (hashPart) {
+    const target = document.getElementById(hashPart) || document.getElementById(decodeURIComponent(hashPart).toLowerCase());
+    if (target) { target.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  }
+  modal.scrollTop = 0;
+}
+
+async function openMdViewer(path, hashPart = "", fallbackTitle = "", skipPush = false) {
+  const normPath = path.replace(/^\.\//, "").replace(/^\/+/, "");
+  if (!normPath) return;
+  if (!skipPush && currentMdDocPath && currentMdDocPath !== normPath) {
+    mdViewerStack.push(currentMdDocPath);
+  }
+  currentMdDocPath = normPath;
+  const cached = typeof MD_DOCS !== "undefined" ? MD_DOCS[normPath] : null;
+  const closedMeanwhile = () => currentMdDocPath !== normPath;
+  if (location.protocol !== "file:") {
+    try {
+      const resp = await fetch(normPath, { cache: "no-store" });
+      if (resp.ok) {
+        const text = await resp.text();
+        if (closedMeanwhile()) return;
+        renderMdModalContent(normPath, text, hashPart, fallbackTitle);
+        return;
+      }
+    } catch {}
+    if (closedMeanwhile()) return;
+  }
+  if (typeof cached === "string") {
+    renderMdModalContent(normPath, cached, hashPart, fallbackTitle);
+    return;
+  }
+  const modal = document.getElementById("md-modal");
+  const body = document.getElementById("md-modal-body");
+  if (!modal || !body) return;
+  body.innerHTML = `
+    <div class="md-modal-head">
+      <div><h2 id="md-modal-title" style="margin:0;font-size:1.1rem">${escHtml(normPath)}</h2></div>
+      <div style="display:flex;gap:7px">
+        ${mdViewerStack.length ? `<button type="button" onclick="stepMdBack()">${tr("← Назад")}</button>` : ""}
+        <a class="res-link" href="${escHtml(normPath)}" data-md-raw="1" target="_blank" rel="noopener noreferrer">${tr("Открыть исходник")} ↗</a>
+        <button type="button" onclick="closeMdViewer()" style="border-color:var(--red);color:#fca5a5">${tr("Закрыть")} ✕</button>
+      </div>
+    </div>
+    <p style="color:var(--muted)">${tr("Не удалось загрузить Markdown-файл")}: <span class="code">${escHtml(normPath)}</span></p>
+  `;
+  modal.classList.add("open");
+}
+
+function stepMdBack() {
+  if (!mdViewerStack.length) return;
+  const prev = mdViewerStack.pop();
+  openMdViewer(prev, "", "", true);
+}
+
+function closeMdViewer() {
+  const modal = document.getElementById("md-modal");
+  if (modal) modal.classList.remove("open");
+  mdViewerStack.length = 0;
+  currentMdDocPath = null;
+}
+
 document.addEventListener("click", ev => {
   const jumpLink = ev.target.closest("[data-jump-pid]");
   if (jumpLink) {
     ev.preventDefault();
+    closeMdViewer();
     if (typeof closePhotoModal === "function") closePhotoModal();
     jumpToTreePerson(jumpLink.dataset.jumpPid);
     return;
   }
+  const mdLink = ev.target.closest("a[data-md-href]");
+  if (mdLink) {
+    ev.preventDefault();
+    openMdViewer(mdLink.dataset.mdHref, mdLink.dataset.mdHash || "", mdLink.textContent.trim());
+    return;
+  }
   const link = ev.target.closest("[data-slug]");
-  if (link) { ev.preventDefault(); openHistory(link.dataset.slug); return; }
+  if (link) {
+    ev.preventDefault();
+    closeMdViewer();
+    closePhotoModal();
+    openHistory(link.dataset.slug);
+    return;
+  }
   const ref = ev.target.closest(".hist-ref a");
-  if (!ref) return;
-  ev.preventDefault();
-  document.querySelectorAll(".hist-sources li").forEach(li => li.classList.toggle("hit", li.id === "hist-src-" + ref.dataset.src));
-  document.getElementById("hist-src-" + ref.dataset.src)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (ref) {
+    ev.preventDefault();
+    document.querySelectorAll(".hist-sources li").forEach(li => li.classList.toggle("hit", li.id === "hist-src-" + ref.dataset.src));
+    document.getElementById("hist-src-" + ref.dataset.src)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const anchor = ev.target.closest("a[href]");
+  if (!anchor || anchor.dataset.mdRaw) return;
+  const rawHref = (anchor.getAttribute("href") || "").trim();
+  if (!rawHref) return;
+  if (rawHref.startsWith("#") && anchor.closest("#md-modal-body")) {
+    ev.preventDefault();
+    const id = rawHref.slice(1);
+    const el = document.getElementById(id) || document.getElementById(decodeURIComponent(id).toLowerCase());
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  if (rawHref.startsWith("#") || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(rawHref)) return;
+  const [pathOnly, hashOnly] = rawHref.split("#");
+  if (/\.md$/i.test(pathOnly)) {
+    ev.preventDefault();
+    openMdViewer(pathOnly, hashOnly || "", anchor.textContent.trim());
+  }
 });
 
 function openHistory(slug) {
@@ -3530,6 +4723,18 @@ function initHistory() {
 function applyLabels() {
   applyStaticLabels();
   labelRootOptions();
+  const pCount = Object.keys(TREE_PERSONS).length;
+  const fCount = Object.keys(TREE_FAMILIES).length;
+  const auditData = parseAuditReport();
+  document.getElementById("tab-btn-persons").textContent = tr("All Persons ({n})", { n: pCount });
+  document.getElementById("pmode-persons").textContent = tr("All Persons ({n})", { n: pCount });
+  document.getElementById("pmode-families").textContent = tr("Families ({n})", { n: fCount });
+  const auditBtn = document.getElementById("pmode-audit");
+  if (auditBtn) {
+    auditBtn.style.display = auditData ? "" : "none";
+    if (auditData) auditBtn.textContent = tr("Audit Items ({n})", { n: auditData.count });
+  }
+  updateStatCardTitles();
   document.getElementById("tab-btn-stories").textContent = tr("Stories & Geo Journeys ({n})", { n: Object.keys(TREE_STORIES).length });
   document.getElementById("tab-btn-history").textContent = tr("Historical Context ({n})", { n: HISTORY.length });
   document.getElementById("tab-btn-photos").textContent = tr("Photo Stories ({n})", { n: ARTIFACTS.length });
@@ -3541,6 +4746,7 @@ function refreshLang() {
   applyLabels();
   updateStats();
   if (selectedId) selectPerson(selectedId); else renderTree();
+  renderPersonsDirectory();
   renderFindings();
   renderInvestigation();
   populateStorySelect();
@@ -3569,15 +4775,291 @@ window.addEventListener("languagechange", refreshLang);
 
 applyLabels();
 updateStats();
+initStatsCards();
 renderTree();
+initPersonsDirectory();
 renderFindings();
 initInvestigations();
 initStories();
 initHistory();
 initPhotoGallery();
 initMigrations();
-const initTab = (new URLSearchParams(location.search).get("tab") || location.hash.replace(/^#/, "")).trim();
-if (initTab && document.getElementById("tab-" + initTab)) switchTab(initTab);
+
+// Only values that differ from the default are written. Opening a tab, person, article, photo or
+// document adds a history entry; a filter rewrites the current one. The scroll position, tree zoom
+// and map view are kept in history.state, not in the address.
+const byId = id => document.getElementById(id);
+
+// A form control. Unknown values from the address fall back to the default.
+function ctl(key, id) {
+  const el = byId(id);
+  if (el.type === "checkbox") {
+    const num = b => (b ? "1" : "0");
+    return { key, def: num(el.defaultChecked), get: () => num(el.checked), set: v => { el.checked = v === "1"; } };
+  }
+  if (el.tagName === "SELECT") {
+    const def = el.options[0].value;
+    return { key, def, get: () => el.value, set: v => { el.value = [...el.options].some(o => o.value === v) ? v : def; } };
+  }
+  return { key, def: "", get: () => el.value.trim(), set: v => { el.value = v; } };
+}
+
+// A group of buttons with one active; apply receives the chosen value.
+function btns(key, groupId, attr, apply) {
+  const all = [...document.querySelectorAll(`#${groupId} button`)];
+  const def = all[0].dataset[attr];
+  return {
+    key, def,
+    get: () => all.find(b => b.classList.contains("active"))?.dataset[attr] || def,
+    set: v => {
+      const on = all.find(b => b.dataset[attr] === v) || all[0];
+      all.forEach(b => b.classList.toggle("active", b === on));
+      apply(on.dataset[attr]);
+    }
+  };
+}
+
+// fields: the filters of a tab; id: what is open in it (get/has); show: redraws the tab after both are set.
+const ROUTES = {
+  tree: {
+    fields: [
+      ctl("root", "root-select"), ctl("q", "tree-search"),
+      btns("view", "tree-view", "view", v => { treeView = v; }),
+      btns("mode", "tree-mode", "mode", v => { treeMode = v; }),
+      btns("conf", "conf-filter", "maxconf", v => { maxConfFilter = Number(v); }),
+      { key: "vertical", def: "0", get: () => (chartVertical ? "1" : "0"), set: v => { chartVertical = v === "1"; } }
+    ],
+    id: { get: () => selectedId, has: id => !!TREE_PERSONS[id] },
+    show: (id, view) => {
+      collapsed.clear();
+      (view?.tree?.collapsed || []).forEach(pid => collapsed.add(pid));
+      chartKey = "";
+      searchPos = -1;
+      selectedId = null;
+      byId("insp-empty").style.display = id ? "none" : "";
+      byId("insp-body").style.display = id ? "block" : "none";
+      if (id) selectPerson(id); else renderTree();
+      if (view?.tree) {
+        if (treeView === "chart") { chartScale = view.tree.scale; applyChartScale(); }
+        treeBox.scrollLeft = view.tree.left;
+        treeBox.scrollTop = view.tree.top;
+      } else if (id && treeView === "chart") centerOnPerson(id, id === rootSelect.value);
+    }
+  },
+  persons: {
+    fields: [
+      btns("mode", "persons-mode", "pmode", v => { setPersonsDirMode(v); }),
+      ctl("q", "persons-search"),
+      ctl("branch", "persons-branch"),
+      ctl("gender", "persons-gender"),
+      ctl("conf", "persons-conf"),
+      ctl("tag", "persons-tag"),
+      ctl("fbranch", "families-branch"),
+      ctl("fkind", "families-filter"),
+      {
+        key: "sort", def: "id:1", get: () => `${personsSortKey}:${personsSortDir}`,
+        set: v => {
+          const [k, d] = v.split(":");
+          const known = ["id", "name", "birth", "death", "conf"].includes(k);
+          personsSortKey = known ? k : "id";
+          personsSortDir = known && d === "-1" ? -1 : 1;
+          syncPersonsSortSelect();
+        }
+      },
+      {
+        key: "fsort", def: "id:1", get: () => `${familiesSortKey}:${familiesSortDir}`,
+        set: v => {
+          const [k, d] = v.split(":");
+          const known = ["id", "children", "year"].includes(k);
+          familiesSortKey = known ? k : "id";
+          familiesSortDir = known && d === "-1" ? -1 : 1;
+          syncFamiliesSortSelect();
+        }
+      }
+    ],
+    show: () => renderPersonsDirectory()
+  },
+  investigations: {
+    fields: [],
+    id: { get: () => byId("inv-select").value, has: id => !!INVESTIGATIONS[id] },
+    show: id => { if (id) byId("inv-select").value = id; renderInvestigation(); }
+  },
+  stories: {
+    fields: [ctl("q", "story-search"), ctl("branch", "story-branch"), ctl("km", "story-only-km")],
+    id: { get: () => byId("story-select").value, has: id => !!TREE_STORIES[id] },
+    show: id => populateStorySelect(id)
+  },
+  history: {
+    fields: [ctl("q", "hist-search")],
+    id: { get: () => byId("hist-select").value, has: id => HISTORY.some(a => a.slug === id) },
+    show: id => populateHistorySelect(id)
+  },
+  migrations: {
+    fields: [ctl("side", "mig-side"), ctl("show", "mig-mode"), ctl("early", "mig-early")],
+    id: { get: () => byId("mig-select").value, has: id => FAMILIES_MIGRATION.some(f => f.id === id) },
+    show: id => selectFamilyMigration(id),
+    map: () => migMap
+  },
+  photos: {
+    fields: [ctl("q", "photo-search"), ctl("filter", "photo-filter")],
+    show: () => renderPhotoGallery()
+  },
+  findings: {
+    fields: [
+      ctl("q", "search"),
+      btns("status", "status-filters", "status", v => { currentStatus = v; }),
+      btns("prob", "prob-filters", "minprob", v => { currentMinProb = Number(v); }),
+      {
+        key: "sort", def: "date:-1", get: () => `${sortKey}:${sortDir}`,
+        set: v => {
+          const [k, d] = v.split(":");
+          const known = [...document.querySelectorAll("th[data-sort]")].some(th => th.dataset.sort === k);
+          sortKey = known ? k : "date";
+          sortDir = known && d === "1" ? 1 : -1;
+          syncFindingsSortSelect();
+        }
+      }
+    ],
+    show: () => renderFindings()
+  },
+  map: {
+    fields: [ctl("q", "map-search"), ctl("branch", "map-branch"), ctl("event", "map-etype"), ctl("paths", "map-paths"), ctl("hist", "map-hist")],
+    show: () => renderMapData(),
+    map: () => osmMap
+  },
+  resources: { fields: [], show: () => {} }
+};
+
+const activeTab = () => document.querySelector(".tab-btn.active").dataset.tab;
+const isOpen = id => byId(id).classList.contains("open");
+
+// place is what the Back button steps through; hash also carries the filters.
+function readRoute() {
+  const tab = activeTab(), r = ROUTES[tab], params = new URLSearchParams();
+  const id = r.id?.get() || "";
+  if (id) params.set("id", id);
+  r.fields.forEach(f => { if (f.get() !== f.def) params.set(f.key, f.get()); });
+  const photo = isOpen("photo-modal") ? currentPhotoModalId : "";
+  if (photo) {
+    params.set("photo", photo);
+    params.set("photoview", currentPhotoModalMode);
+    if (currentPhotoModalPageIdx) params.set("page", currentPhotoModalPageIdx + 1);
+  }
+  if (currentMdDocPath) params.set("doc", currentMdDocPath);
+  const query = params.toString();
+  return {
+    hash: "#" + tab + (query ? "?" + query : ""),
+    place: [tab, id, tab === "tree" ? rootSelect.value : "", tab === "persons" ? personsDirMode : "", !!photo, currentMdDocPath || ""].join("|"),
+    modal: !!(photo || currentMdDocPath)
+  };
+}
+
+function readView() {
+  const tab = activeTab(), map = ROUTES[tab].map?.();
+  const view = { y: window.scrollY };
+  if (tab === "tree") view.tree = { left: treeBox.scrollLeft, top: treeBox.scrollTop, scale: chartScale, collapsed: [...collapsed] };
+  if (map) view.map = [map.getCenter().lat, map.getCenter().lng, map.getZoom()];
+  if (isOpen("photo-modal")) view.photoY = byId("photo-modal").scrollTop;
+  if (currentMdDocPath) { view.docs = [...mdViewerStack]; view.docY = byId("md-modal").scrollTop; }
+  return view;
+}
+
+let route = null; // the route the address shows now
+let depth = 0;    // how many steps back stay inside this page
+
+function setHistory(method, state, hash) {
+  try { history[method](state, "", hash); } catch {} // browsers limit how often this may be called
+  depth = history.state?.n || 0;
+  byId("nav-back").disabled = !depth;
+}
+
+// Called after every action of the reader: brings the address in line with what is on the screen.
+function syncRoute(viewBefore, typing) {
+  const next = readRoute();
+  const state = history.state || { n: 0 };
+  if (next.hash === route.hash) {
+    setHistory("replaceState", { ...state, view: readView() }, next.hash);
+    return;
+  }
+  const last = route;
+  route = next;
+  if (last.modal && state.prev === next.hash) { history.back(); return; } // a closed window is not a new step
+  if (typing || last.place === next.place) {
+    setHistory("replaceState", { ...state, view: readView() }, next.hash);
+    return;
+  }
+  setHistory("replaceState", { ...state, view: viewBefore }, last.hash);
+  setHistory("pushState", { n: state.n + 1, prev: last.hash, view: readView() }, next.hash);
+}
+
+function applyRoute(hash, view) {
+  const [tab, query = ""] = hash.replace(/^#/, "").split(/\?(.*)/s);
+  const r = Object.prototype.hasOwnProperty.call(ROUTES, tab) && ROUTES[tab];
+  if (!r) return false;
+  const params = new URLSearchParams(query);
+  const id = params.get("id");
+
+  closePhotoModal();
+  closeMdViewer();
+  r.fields.forEach(f => f.set(params.get(f.key) ?? f.def));
+  switchTab(tab); // before drawing: the tree and the maps need their real size
+  r.show(id && r.id?.has(id) ? id : tab === "history" ? "" : undefined, view);
+  const map = r.map?.();
+  if (map && view?.map) map.setView([view.map[0], view.map[1]], view.map[2], { animate: false });
+
+  if (params.get("photo")) {
+    openPhotoModal(params.get("photo"), params.get("photoview"), Math.max(0, (parseInt(params.get("page"), 10) || 1) - 1));
+    byId("photo-modal").scrollTop = view?.photoY || 0;
+  }
+  const doc = params.get("doc") || "";
+  if (/^[^:?#\\]+\.md$/i.test(doc) && !/\.\.|\/\/|^\//.test(doc)) { // only files of this site
+    mdViewerStack.push(...(view?.docs || []));
+    openMdViewer(doc, "", "", true).then(() => { if (view?.docY) byId("md-modal").scrollTop = view.docY; });
+  }
+  if (view) window.scrollTo(0, view.y);
+  return true;
+}
+
+const saveView = () => {
+  if (history.state && readRoute().hash === location.hash) setHistory("replaceState", { ...history.state, view: readView() }, location.hash);
+};
+let saveViewTimer = 0;
+const queueSaveView = () => { clearTimeout(saveViewTimer); saveViewTimer = setTimeout(saveView, 300); };
+
+function initRoute() {
+  history.scrollRestoration = "manual";
+  const oldTab = new URLSearchParams(location.search).get("tab"); // ?tab=stories, the earlier form
+  const view = history.state?.view;
+  applyRoute(location.hash || (oldTab ? "#" + oldTab.trim() : ""), view);
+  route = readRoute();
+  setHistory("replaceState", { n: 0, ...history.state, view: view || readView() }, route.hash);
+  // pictures that load later make the page longer: scroll again unless the reader already moved
+  if (view && document.readyState !== "complete") {
+    const at = window.scrollY;
+    window.addEventListener("load", () => { if (window.scrollY === at) window.scrollTo(0, view.y); }, { once: true });
+  }
+
+  // Capture phase: the view is needed as it was before the action.
+  ["click", "dblclick", "change", "input", "keydown"].forEach(type => window.addEventListener(type, e => {
+    const before = readView();
+    const typing = type === "input" && e.target.type === "search";
+    setTimeout(() => syncRoute(before, typing), 0);
+  }, true));
+  window.addEventListener("scroll", queueSaveView, true);
+  ["pointerup", "wheel"].forEach(type => window.addEventListener(type, queueSaveView, { capture: true, passive: true }));
+  window.addEventListener("pagehide", saveView);
+
+  window.addEventListener("popstate", e => {
+    clearTimeout(saveViewTimer);
+    const last = route;
+    if (readRoute().hash !== location.hash) applyRoute(location.hash, e.state?.view);
+    route = readRoute();
+    // no state: the address was edited by hand, which made a new entry
+    setHistory("replaceState", e.state || { n: depth + 1, prev: last.hash }, route.hash);
+  });
+  byId("nav-back").addEventListener("click", () => history.back());
+}
+initRoute();
 </script>
 </body>
 </html>
