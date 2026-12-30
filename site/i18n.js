@@ -247,6 +247,7 @@ const I18N = {
     "Automated Fixes Log": "Журнал автоматических правок",
     "5 fixes": "5 правок",
     "1 change": "1 правка",
+    "2 changes": "2 изменения",
     "3 changes": "3 правки",
     "5 changes": "5 правок",
     "6 changes": "6 правок",
