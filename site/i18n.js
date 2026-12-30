@@ -236,6 +236,8 @@ const I18N = {
     "240 rows": "240 строк",
     "241 rows": "241 строка",
     "242 rows": "242 строки",
+    "255 rows": "255 строк",
+    "262 rows": "262 строки",
     "15 changes": "15 изменений",
     "GEDCOM Export": "Выгрузка GEDCOM",
     "Gramps XML Export": "Выгрузка Gramps XML",
@@ -260,6 +262,8 @@ const I18N = {
     "All 240 Person Stories & Geo Distances": "Истории всех 240 человек и расстояния",
     "All 241 Person Stories & Geo Distances": "Истории всех 241 человека и расстояния",
     "All 242 Person Stories & Geo Distances": "Истории всех 242 человек и расстояния",
+    "All 255 Person Stories & Geo Distances": "Истории всех 255 человек и расстояния",
+    "All 262 Person Stories & Geo Distances": "Истории всех 262 человек и расстояния",
     "Families Migration History & Surname Origins": "Миграции семей и происхождение фамилий",
     "All 19 Photo Stories & Detail Breakdown": "Истории всех 19 фотографий с разбором деталей",
     "All 21 Photo Stories & Documents": "Все 21 фотоистории и документы",
@@ -623,6 +627,7 @@ function trGender(g) {
   return tr({ M: "male", F: "female" }[g] || "unknown");
 }
 
+// "потенц. исток по мать (Name, I0182)" and similar carry a name inside
 function trAnchor(text) {
   const s = String(text || "—");
   return uiLang === "ru" ? s : tr(s).replace(/^потенц\. исток по мать/, "possible origin via mother")
