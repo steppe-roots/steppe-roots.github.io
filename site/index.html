@@ -132,6 +132,16 @@
     .hist-sources li { margin-bottom: 7px; }
     .hist-sources li.hit { background: rgba(251, 191, 36, 0.18); border-radius: 4px; }
 
+    /* Archival videos context cards and cross-links */
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+    .video-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; gap: 9px; }
+    .video-card.exact { border-left: 3px solid var(--green); }
+    .video-card.epoch { border-left: 3px solid var(--amber); }
+    .video-card.focused { border-color: #fbbf24; box-shadow: 0 0 0 1px #fbbf24; }
+    .video-meta-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 0.78rem; color: var(--muted); }
+    .video-box-item { padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; margin-bottom: 9px; }
+    .video-box-item:last-child { margin-bottom: 0; }
+
     /* Resource cards */
     .grid {
       display: grid;
@@ -392,7 +402,7 @@
       input[type="search"], select { min-width: 0; max-width: 100%; }
       input[type="search"], #tab-findings .findings-sort-mobile { flex: 1 1 100%; width: 100%; }
       .count-note { margin-left: 0; width: 100%; }
-      .grid, .hist-grid, .photo-gallery { grid-template-columns: 1fr; }
+      .grid, .hist-grid, .photo-gallery, .video-grid { grid-template-columns: 1fr; }
       #osm-map, #mig-map { height: 340px; }
       .tree-panel.chart { height: 62vh; min-height: 320px; }
     }
@@ -436,6 +446,8 @@ a.person-link { text-underline-offset: 2px; }
     }
     .b-applied { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
     .b-archival { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .b-sky { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .b-slate { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
     .b-rose { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
 
     .prob-wrap { display: flex; align-items: center; gap: 8px; min-width: 110px; }
@@ -730,8 +742,8 @@ a.person-link { text-underline-offset: 2px; }
       <option value="en">English</option>
     </select>
     <div class="stats">
-      <div class="stat"><div class="val" id="stat-persons">108</div><div class="lbl">Persons</div></div>
-      <div class="stat"><div class="val" id="stat-families">44</div><div class="lbl">Families</div></div>
+      <div class="stat"><div class="val" id="stat-persons">110</div><div class="lbl">Persons</div></div>
+      <div class="stat"><div class="val" id="stat-families">45</div><div class="lbl">Families</div></div>
       <div class="stat"><div class="val" id="stat-flagged">0</div><div class="lbl">Low Conf (&lt;60%)</div></div>
     </div>
   </header>
@@ -743,6 +755,7 @@ a.person-link { text-underline-offset: 2px; }
     <button class="tab-btn" data-tab="investigations">Person Investigations &amp; Artifacts</button>
     <button class="tab-btn" data-tab="stories" id="tab-btn-stories"></button>
     <button class="tab-btn" data-tab="history" id="tab-btn-history"></button>
+    <button class="tab-btn" data-tab="videos" id="tab-btn-videos"></button>
     <button class="tab-btn" data-tab="places" id="tab-btn-places"></button>
     <button class="tab-btn" data-tab="migrations">Families migration history</button>
     <button class="tab-btn" data-tab="photos" id="tab-btn-photos"></button>
@@ -770,7 +783,7 @@ a.person-link { text-underline-offset: 2px; }
         <option value="I0191">I0191 — Беспалов (F0046)</option>
         <option value="I0183">I0183 — Шамчинский Филипп</option>
         <option value="I0175">I0175 — Громов Никита</option>
-        <option value="I0188">I0188 — Ноздрин Матвей</option>
+        <option value="I0188">I0188 — Ноздрин Матвей (Осино-Лозовка; сыновья Гавриил и Владимир, погибли в войну)</option>
       </select>
       <input type="search" id="tree-search" placeholder="Find person / ID, Enter = go to next...">
       <div class="btn-group" id="tree-view">
@@ -1137,6 +1150,29 @@ a.person-link { text-underline-offset: 2px; }
     <div id="hist-content"></div>
   </section>
 
+  <!-- ARCHIVAL & AUTHORIAL VIDEOS: curated newsreels and historical documentaries from history/videos.json -->
+  <section id="tab-videos" class="tab-panel">
+    <div class="controls">
+      <button type="button" id="video-back" style="display:none"></button>
+      <select id="video-kind" title="Filter by video type">
+        <option value="all">All formats</option>
+        <option value="archival">Archival newsreels</option>
+        <option value="author">Authorial &amp; documentary</option>
+      </select>
+      <select id="video-tier" title="Filter by relevance level">
+        <option value="all">All levels</option>
+        <option value="exact">Exact year &amp; place</option>
+        <option value="epoch">Epoch &amp; region context</option>
+      </select>
+      <select id="video-group" title="Filter by historical period"></select>
+      <select id="video-hist" title="Filter by historical article" style="min-width:220px;max-width:340px"></select>
+      <input type="search" id="video-search" placeholder="Search videos: title, year, place, archive, person...">
+      <span class="count-note" id="video-count"></span>
+    </div>
+    <p class="findings-note">Underlined places open on the map; verified archival newsreels and authorial historical videos are separated into exact year/place matches and broader epoch context.</p>
+    <div id="video-grid" class="video-grid"></div>
+  </section>
+
   <!-- HISTORICAL PLACES: places/places.json; place names in every text link here -->
   <section id="tab-places" class="tab-panel">
     <div class="controls">
@@ -1187,7 +1223,7 @@ a.person-link { text-underline-offset: 2px; }
   </section>
 
   <footer>
-    Data loaded from <span class="code">tree_data.js</span>, <span class="code">investigations_data.js</span>, <span class="code">stories_data.js</span>, <span class="code">history_data.js</span>, <span class="code">places_data.js</span>, and <span class="code">families_migration_data.js</span>. Research texts are shown in the language they were written in.
+    Data loaded from <span class="code">tree_data.js</span>, <span class="code">investigations_data.js</span>, <span class="code">stories_data.js</span>, <span class="code">history_data.js</span>, <span class="code">videos_data.js</span>, <span class="code">places_data.js</span>, and <span class="code">families_migration_data.js</span>. Research texts are shown in the language they were written in.
   <br>Contact: <a href="mailto:bloshchitsyn@gmail.com" style="color:var(--accent)">bloshchitsyn@gmail.com</a>
   </footer>
 </div>
@@ -1209,6 +1245,7 @@ a.person-link { text-underline-offset: 2px; }
 <script src="stories_data.js"></script>
 <script src="families_migration_data.js"></script>
 <script src="history_data.js"></script>
+<script src="videos_data.js"></script>
 <script src="places_data.js"></script>
 <script src="findings_data.js"></script>
 <script src="source_links.js"></script>
@@ -2679,6 +2716,7 @@ function renderInvestigation() {
       ${inv.source ? `<div style="margin-top:10px;font-size:0.78rem;color:var(--muted)">${tr("Source of truth")}: <a href="${inv.source}" style="color:var(--accent)">${inv.source}</a></div>` : ""}
     </div>
     ${historyCard(pid)}
+    ${videoCard(pid)}
     ${artCards}
     ${(inv.sections || []).map(sec => `<div class="card" style="margin-bottom:16px">
       <h3>${tr(sec.heading)}</h3>
@@ -3620,6 +3658,7 @@ function renderStory(pid) {
     </div>
 
     ${historyCard(pid)}
+    ${videoCard(pid)}
     ${familyHtml}
 
     <div class="card" style="margin-bottom:16px">
@@ -4247,6 +4286,61 @@ function historyCard(pid) {
   </div>` : "";
 }
 
+// ---- Archival videos (history/videos.json) ----
+const VIDEOS = typeof HISTORY_VIDEOS === "undefined" ? [] : HISTORY_VIDEOS;
+let videoReturn = null;
+let videoFocusId = "";
+
+function videosForHistory(slug) {
+  return VIDEOS.filter(v => (v.history || []).includes(slug));
+}
+
+function videosForPerson(pid) {
+  return VIDEOS.filter(v => (v.persons || []).includes(pid));
+}
+
+function videoKindBadge(v) {
+  return v.kind === "author"
+    ? `<span class="badge b-sky">${escHtml(tr("Authorial video"))}</span>`
+    : `<span class="badge b-slate">${escHtml(tr("Archival newsreel"))}</span>`;
+}
+
+function videoTierBadge(v) {
+  return v.tier === "exact"
+    ? `<span class="badge b-applied">${escHtml(tr("Exact year & place"))}</span>`
+    : `<span class="badge b-archival">${escHtml(tr("Epoch & region context"))}</span>`;
+}
+
+function videoLinksHtml(v) {
+  const watchLabel = v.kind === "author" ? tr("Watch video") : tr("Watch newsreel");
+  return [
+    `<a class="res-link" href="${escHtml(v.url)}" target="_blank" rel="noopener noreferrer" style="padding:4px 9px">${escHtml(watchLabel)} ↗</a>`,
+    ...(v.mirrors || []).map(m => `<a class="res-link local" href="${escHtml(m.url)}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px">${escHtml(m.label)} ↗</a>`)
+  ].join("");
+}
+
+function videoCard(pid) {
+  const list = videosForPerson(pid);
+  if (!list.length) return "";
+  return `<div class="card hist-card" style="margin-bottom:16px">
+    <h3>${tr("Archival newsreels & authorial videos")} (${list.length})</h3>
+    <ul class="hist-list">${list.map(v => `<li>
+      ${videoKindBadge(v)}
+      ${videoTierBadge(v)}
+      <strong>${escHtml(v.title)}</strong> <span style="color:var(--muted)">(${escHtml([v.date_label, v.place].filter(Boolean).join(" · "))})</span>
+      <div style="margin-top:3px;font-size:0.84rem;color:#cbd5e1">${escHtml(v.family_context)}</div>
+      <div class="res-links" style="margin-top:5px">
+        ${videoLinksHtml(v)}
+        <button type="button" onclick="openVideosTab({ vid: '${v.id}' })" style="padding:3px 9px;font-size:0.75rem">${tr("Open in Videos & Newsreels")} →</button>
+        ${(v.history || []).map(slug => {
+          const art = HISTORY.find(h => h.slug === slug);
+          return art ? `<a href="#" class="hist-link" data-slug="${slug}" style="align-self:center;font-size:0.8rem">${escHtml(art.title)}</a>` : "";
+        }).join("")}
+      </div>
+    </li>`).join("")}</ul>
+  </div>`;
+}
+
 // Turns the phrases of an article into links to it: the first occurrence in every card (or timeline row),
 // in texts about the people the article names; its unambiguous phrases (`Anywhere`) link in every text.
 function linkHistory(root, pids) {
@@ -4709,13 +4803,35 @@ function renderHistory() {
   document.getElementById("hist-count").textContent = a ? "" : tr("Articles: {n}", { n: shown.length });
   if (!a) {
     el.innerHTML = [...new Set(shown.map(x => x.group))].map(g => `<h3 style="margin:0 0 10px">${escHtml(tr(g))}</h3>
-      <div class="hist-grid">${shown.filter(x => x.group === g).map(x => `<button type="button" class="hist-tile" data-slug="${x.slug}">
-        <strong>${escHtml(x.title)}</strong>
-        <div style="color:var(--muted);font-size:0.8rem;margin-top:3px">${escHtml([x.period, x.place].filter(Boolean).join(" · "))}</div>
-        <p>${x.summary.replace(/<sup.*?<\/sup>/g, "").replace(/<\/?a\b[^>]*>/g, "")}</p></button>`).join("")}</div>`).join("")
+      <div class="hist-grid">${shown.filter(x => x.group === g).map(x => {
+        const vCnt = videosForHistory(x.slug).length;
+        return `<button type="button" class="hist-tile" data-slug="${x.slug}">
+          <strong>${escHtml(x.title)}</strong>
+          <div style="color:var(--muted);font-size:0.8rem;margin-top:3px">${escHtml([x.period, x.place].filter(Boolean).join(" · "))}</div>
+          <p>${x.summary.replace(/<sup.*?<\/sup>/g, "").replace(/<\/?a\b[^>]*>/g, "")}</p>
+          ${vCnt ? `<span class="badge b-archival" style="font-size:0.7rem;padding:1px 7px;margin-top:7px;align-self:flex-start">${escHtml(tr("Videos: {n}", { n: vCnt }))}</span>` : ""}
+        </button>`;
+      }).join("")}</div>`).join("")
       || `<div class="card"><p style="color:var(--muted)">${tr("Nothing found.")}</p></div>`;
     return;
   }
+  const linkedVideos = videosForHistory(a.slug);
+  const videosBoxHtml = linkedVideos.length ? `<h3>${tr("Videos & newsreels on this topic")}</h3>
+    <div style="margin:8px 0 14px">${linkedVideos.map(v => `<div class="video-box-item">
+      <div class="video-meta-row" style="margin-bottom:4px">
+        ${videoKindBadge(v)}
+        ${videoTierBadge(v)}
+        <span><strong>${escHtml(v.date_label)}</strong> · ${escHtml(v.place)}</span>
+        <span>· ${escHtml(v.archive)}${v.duration ? ` (${escHtml(v.duration)})` : ""}</span>
+      </div>
+      <div style="font-weight:700;font-size:0.94rem;margin-bottom:4px">${escHtml(v.title)}</div>
+      <div style="font-size:0.86rem;color:#cbd5e1;margin-bottom:4px"><strong>${v.kind === "author" ? tr("About the video") : tr("What the footage shows")}:</strong> ${escHtml(v.what_shows)}</div>
+      <div style="font-size:0.85rem;color:#e2e8f0"><strong>${tr("Connection to family history")}:</strong> ${escHtml(v.family_context)}</div>
+      <div class="res-links" style="margin-top:7px">
+        ${videoLinksHtml(v)}
+        <button type="button" onclick="openVideosTab({ vid: '${v.id}' })" style="padding:4px 9px;font-size:0.75rem;border-color:var(--accent);color:var(--accent)">${tr("Open in Videos & Newsreels")} →</button>
+      </div>
+    </div>`).join("")}</div>` : "";
   el.innerHTML = `<div class="card hist-article">
     <h2 style="margin:0 0 6px">${escHtml(a.title)}</h2>
     <div style="color:var(--muted);font-size:0.87rem">${escHtml([a.period, a.place].filter(Boolean).join(" · "))}</div>
@@ -4725,10 +4841,143 @@ function renderHistory() {
       <a href="#" onclick="${INVESTIGATIONS[p.id] ? "openInvestigationTab" : "openStoryTab"}('${p.id}');window.scrollTo({top:0});return false;">${escHtml(TREE_PERSONS[p.id]?.name || p.id)}</a>
       <span class="code">${p.id}</span> — ${p.why}</li>`).join("")}</ul>
     ${a.sections.map(sec => `<h3>${sec.heading}</h3>${renderSectionBlocks(sec.blocks)}`).join("")}
+    ${videosBoxHtml}
     <h3>${tr("Sources")}</h3>
     <ol class="hist-sources">${Object.entries(a.sources).map(([n, s]) => `<li id="hist-src-${n}" value="${n}">${s}</li>`).join("")}</ol>
   </div>`;
   linkPeople(el);
+}
+
+function populateVideoOptions() {
+  const grpSel = document.getElementById("video-group");
+  const histSel = document.getElementById("video-hist");
+  if (!grpSel || !histSel) return;
+  const curGrp = grpSel.value || "all";
+  const curHist = histSel.value || "all";
+  const groups = [...new Set(VIDEOS.map(v => v.group))];
+  grpSel.innerHTML = `<option value="all">${escHtml(tr("All epochs"))}</option>` +
+    groups.map(g => `<option value="${escHtml(g)}">${escHtml(tr(g))}</option>`).join("");
+  grpSel.value = groups.includes(curGrp) ? curGrp : "all";
+  const linkedSlugs = new Set(VIDEOS.flatMap(v => v.history || []));
+  const histItems = HISTORY.filter(h => linkedSlugs.has(h.slug));
+  histSel.innerHTML = `<option value="all">${escHtml(tr("All context articles"))}</option>` +
+    histItems.map(h => `<option value="${escHtml(h.slug)}">${escHtml(h.title)}</option>`).join("");
+  histSel.value = linkedSlugs.has(curHist) ? curHist : "all";
+}
+
+function openVideosTab(opts = {}) {
+  const from = document.querySelector(".tab-btn.active");
+  if (from && from.dataset.tab !== "videos") {
+    videoReturn = { tab: from.dataset.tab, y: window.scrollY };
+  }
+  populateVideoOptions();
+  const kindEl = document.getElementById("video-kind");
+  const tierEl = document.getElementById("video-tier");
+  const groupEl = document.getElementById("video-group");
+  const histEl = document.getElementById("video-hist");
+  const searchEl = document.getElementById("video-search");
+  if (opts.kind !== undefined) kindEl.value = opts.kind;
+  else if (opts.vid || opts.slug) kindEl.value = "all";
+  if (opts.tier !== undefined) tierEl.value = opts.tier;
+  else if (opts.vid || opts.slug) tierEl.value = "all";
+  if (opts.group !== undefined) groupEl.value = opts.group;
+  else if (opts.vid || opts.slug) groupEl.value = "all";
+  if (opts.slug !== undefined) histEl.value = opts.slug;
+  else if (opts.vid) histEl.value = "all";
+  if (opts.vid || opts.slug) searchEl.value = "";
+  videoFocusId = opts.vid || "";
+  renderVideos();
+  switchTab("videos");
+  if (videoFocusId) {
+    setTimeout(() => document.getElementById("video-card-" + videoFocusId)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+  } else {
+    window.scrollTo({ top: 0 });
+  }
+}
+
+function videoMatches(v, q) {
+  if (!q) return true;
+  const peopleText = (v.persons || []).map(pid => `${pid} ${TREE_PERSONS[pid]?.name || ""}`).join(" ");
+  const histText = (v.history || []).map(slug => HISTORY.find(h => h.slug === slug)?.title || slug).join(" ");
+  const hay = [v.id, v.title, v.year, v.date_label, v.place, v.archive, v.group, v.kind, v.what_shows, v.family_context, peopleText, histText].join(" ").toLowerCase();
+  return q.split(/\s+/).every(w => hay.includes(w));
+}
+
+function renderVideos() {
+  const grid = document.getElementById("video-grid");
+  const countEl = document.getElementById("video-count");
+  const back = document.getElementById("video-back");
+  if (!grid) return;
+  if (back) {
+    back.style.display = videoReturn ? "" : "none";
+    back.textContent = "← " + tr("Back to reading");
+  }
+  const kind = document.getElementById("video-kind")?.value || "all";
+  const tier = document.getElementById("video-tier")?.value || "all";
+  const group = document.getElementById("video-group")?.value || "all";
+  const hist = document.getElementById("video-hist")?.value || "all";
+  const q = (document.getElementById("video-search")?.value || "").trim().toLowerCase();
+  const shown = VIDEOS.filter(v =>
+    (kind === "all" || (v.kind || "archival") === kind) &&
+    (tier === "all" || v.tier === tier) &&
+    (group === "all" || v.group === group) &&
+    (hist === "all" || (v.history || []).includes(hist)) &&
+    videoMatches(v, q)
+  );
+  if (countEl) countEl.textContent = tr("Videos: {n} / {total}", { n: shown.length, total: VIDEOS.length });
+  if (!shown.length) {
+    grid.innerHTML = `<div class="card" style="grid-column:1/-1"><p style="color:var(--muted);margin:0">${tr("Nothing found.")}</p></div>`;
+    return;
+  }
+  grid.innerHTML = shown.map(v => {
+    const focused = videoFocusId && videoFocusId === v.id ? " focused" : "";
+    const histBtns = (v.history || []).map(slug => {
+      const art = HISTORY.find(h => h.slug === slug);
+      return art ? `<a href="#" class="hist-link" data-slug="${slug}">${escHtml(art.title)}</a>` : "";
+    }).filter(Boolean).join(" · ");
+    const personBtns = (v.persons || []).map(pid => {
+      const name = TREE_PERSONS[pid]?.name || pid;
+      const openFn = INVESTIGATIONS[pid] ? "openInvestigationTab" : "openStoryTab";
+      return `<span class="story-chip" onclick="${openFn}('${pid}')" style="font-size:0.74rem;padding:2px 7px"><span class="code">${pid}</span> ${escHtml(name)}</span>`;
+    }).join("");
+    return `<article class="video-card ${v.tier === "exact" ? "exact" : "epoch"}${focused}" id="video-card-${v.id}">
+      <div class="video-meta-row">
+        ${videoKindBadge(v)}
+        ${videoTierBadge(v)}
+        <span class="code">${escHtml(v.id)}</span>
+        <span><strong>${escHtml(v.date_label)}</strong></span>
+        ${v.duration ? `<span>· ${escHtml(v.duration)}</span>` : ""}
+        <span style="margin-left:auto">${escHtml(tr(v.group))}</span>
+      </div>
+      <h3 style="margin:0;border:none;padding:0;font-size:0.99rem;color:var(--text)">${escHtml(v.title)}</h3>
+      <div style="font-size:0.81rem;color:var(--muted)">
+        <div><strong>${tr("Location")}:</strong> ${escHtml(v.place)}</div>
+        <div><strong>${v.kind === "author" ? tr("Author / channel") : tr("Source")}:</strong> ${escHtml(v.archive)}</div>
+      </div>
+      <div style="font-size:0.85rem;color:#cbd5e1"><strong>${v.kind === "author" ? tr("About the video") : tr("What the footage shows")}:</strong> ${escHtml(v.what_shows)}</div>
+      <div style="font-size:0.84rem;color:#e2e8f0"><strong>${tr("Connection to family history")}:</strong> ${escHtml(v.family_context)}</div>
+      ${histBtns ? `<div style="font-size:0.82rem"><strong>${tr("Related historical context")}:</strong> ${histBtns}</div>` : ""}
+      ${personBtns ? `<div style="display:flex;flex-wrap:wrap;gap:5px">${personBtns}</div>` : ""}
+      <div class="res-links" style="margin-top:auto;padding-top:6px">
+        ${videoLinksHtml(v)}
+      </div>
+    </article>`;
+  }).join("");
+  linkPeople(grid);
+}
+
+function initVideos() {
+  populateVideoOptions();
+  ["video-kind", "video-tier", "video-group", "video-hist"].forEach(id => {
+    document.getElementById(id)?.addEventListener("change", () => { videoFocusId = ""; renderVideos(); });
+  });
+  document.getElementById("video-search")?.addEventListener("input", () => { videoFocusId = ""; renderVideos(); });
+  document.getElementById("video-back")?.addEventListener("click", () => {
+    const { tab, y } = videoReturn;
+    switchTab(tab);
+    window.scrollTo({ top: y });
+  });
+  renderVideos();
 }
 
 function initHistory() {
@@ -4948,6 +5197,7 @@ function applyLabels() {
   updateStatCardTitles();
   document.getElementById("tab-btn-stories").textContent = tr("Stories & Geo Journeys ({n})", { n: Object.keys(TREE_STORIES).length });
   document.getElementById("tab-btn-history").textContent = tr("Historical Context ({n})", { n: HISTORY.length });
+  document.getElementById("tab-btn-videos").textContent = tr("Videos & Newsreels ({n})", { n: VIDEOS.length });
   document.getElementById("tab-btn-places").textContent = tr("Исторические места ({n})", { n: PLACES.length });
   document.getElementById("tab-btn-photos").textContent = tr("Photo Stories ({n})", { n: ARTIFACTS.length });
 }
@@ -4965,6 +5215,8 @@ function refreshLang() {
   renderInvestigation();
   populateStorySelect();
   populateHistorySelect();
+  populateVideoOptions();
+  renderVideos();
   renderPhotoGallery();
   renderPhotoModal();
   populateMigrationControls();
@@ -4996,6 +5248,7 @@ renderFindings();
 initInvestigations();
 initStories();
 initHistory();
+initVideos();
 initPlaces();
 initPhotoGallery();
 initMigrations();
@@ -5108,6 +5361,11 @@ const ROUTES = {
     fields: [ctl("q", "hist-search")],
     id: { get: () => byId("hist-select").value, has: id => HISTORY.some(a => a.slug === id) },
     show: id => populateHistorySelect(id)
+  },
+  videos: {
+    fields: [ctl("kind", "video-kind"), ctl("tier", "video-tier"), ctl("group", "video-group"), ctl("hist", "video-hist"), ctl("q", "video-search")],
+    id: { get: () => videoFocusId, has: id => VIDEOS.some(v => v.id === id) },
+    show: id => { videoFocusId = id || ""; renderVideos(); }
   },
   migrations: {
     fields: [ctl("side", "mig-side"), ctl("show", "mig-mode"), ctl("early", "mig-early")],
