@@ -410,12 +410,12 @@
     @media (min-width: 1500px) {
       .tree-layout { grid-template-columns: 1fr 420px; }
     }
-    .res-links { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .res-links { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; max-width: 100%; }
     .res-link {
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 6px;
       font-size: 0.74rem;
       font-weight: 500;
@@ -423,7 +423,12 @@
       background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.28);
       text-decoration: none;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      line-height: 1.28;
+      text-align: left;
+      max-width: 100%;
     }
     .res-link:hover { background: rgba(56, 189, 248, 0.2); text-decoration: underline; }
     .res-link.local { color: #cbd5e1; background: var(--surface-2); border-color: var(--border); }
@@ -609,10 +614,12 @@ a.person-link { text-underline-offset: 2px; }
     .insp-doc-card {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 9px;
-      font-size: 0.79rem;
-      line-height: 1.38;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.8rem;
+      line-height: 1.42;
+      min-width: 0;
+      overflow: hidden;
     }
     .insp-doc-card:hover { border-color: rgba(56, 189, 248, 0.45); }
     .insp-doc-head {
@@ -622,19 +629,139 @@ a.person-link { text-underline-offset: 2px; }
       gap: 6px;
       margin-bottom: 3px;
     }
-    .insp-doc-title { font-weight: 700; color: var(--text); }
-    .insp-doc-desc { color: #cbd5e1; margin-bottom: 5px; }
-    .insp-doc-meta { color: var(--muted); font-size: 0.73rem; margin-bottom: 5px; }
-    .insp-doc-links { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .insp-doc-title { font-weight: 700; color: var(--text); overflow-wrap: anywhere; line-height: 1.34; }
+    .insp-doc-desc { color: #cbd5e1; margin-bottom: 4px; overflow-wrap: anywhere; line-height: 1.44; }
+    .insp-doc-meta { color: var(--muted); font-size: 0.73rem; margin-bottom: 4px; overflow-wrap: anywhere; }
+    .insp-doc-links { display: flex; flex-wrap: wrap; gap: 5px; align-items: flex-start; max-width: 100%; }
     .insp-doc-btn {
-      font-size: 0.73rem;
-      padding: 2px 8px;
+      font-size: 0.74rem;
+      padding: 3px 9px;
       border-radius: 6px;
       border-color: var(--accent);
       color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
+      background: rgba(56, 189, 248, 0.1);
+      font-weight: 600;
+      white-space: normal;
+      text-align: left;
     }
-    .insp-doc-btn:hover { background: rgba(56, 189, 248, 0.18); }
+    .insp-doc-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .p-docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 410px), 1fr));
+      gap: 13px;
+      margin-bottom: 14px;
+    }
+    .p-docs-grid.refs {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .p-doc-cipher {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      line-height: 1.38;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.6);
+      border-left: 2px solid rgba(56, 189, 248, 0.38);
+      padding: 4px 8px;
+      border-radius: 0 6px 6px 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .doc-thumb-strip {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 2px 1px 4px;
+      scrollbar-width: thin;
+    }
+    .doc-mini-thumb {
+      position: relative;
+      flex: 0 0 auto;
+      width: 42px;
+      height: 52px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: zoom-in;
+      background: #070b14;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .doc-mini-thumb:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .doc-mini-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .doc-mini-num {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      background: rgba(2, 6, 23, 0.85);
+      color: #e2e8f0;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 3px;
+      line-height: 1.35;
+    }
+    .doc-accordion {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      width: 100%;
+    }
+    .doc-accordion > summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .doc-accordion > summary::after { content: "▾"; font-size: 0.76rem; color: var(--muted); }
+    .doc-accordion[open] > summary::after { content: "▴"; }
+    .doc-page-row {
+      padding: 6px 0;
+      border-top: 1px solid rgba(51, 65, 85, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .doc-page-row:first-of-type { margin-top: 6px; }
+    .modal-page-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .modal-page-pill {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .modal-page-pill.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .modal-active-caption {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      margin-bottom: 8px;
+      line-height: 1.38;
+    }
     #osm-map {
       width: 100%;
       height: 540px;
@@ -678,10 +805,75 @@ a.person-link { text-underline-offset: 2px; }
     .story-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.81rem; cursor: pointer; margin: 3px 4px 3px 0; text-decoration: none; }
     .story-chip:hover { border-color: var(--accent); color: var(--accent); }
     .story-thumb { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); margin-top: 6px; }
+    .person-page { max-width: 1040px; }
+    .person-page .card { padding: 18px 22px; margin-bottom: 18px; line-height: 1.58; }
+    .person-page .card h3 { margin-bottom: 12px; font-size: 1.02rem; }
+    .person-page .p-subcard .code,
+    .person-page .p-prose .code,
+    .person-page #sec-dossier .code {
+      background: rgba(148, 163, 184, 0.11);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: inherit;
+      font-size: 0.94em;
+    }
+    .p-subcard {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      line-height: 1.6;
+      font-size: 0.87rem;
+    }
+    .p-subcard:last-child { margin-bottom: 0; }
+    .p-subcard-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 7px; }
+    .p-subcard-body { color: #cbd5e1; }
+    .p-subcard-meta {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(51, 65, 85, 0.45);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .p-more { margin-top: 8px; }
+    .p-more > summary {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--accent);
+      font-size: 0.81rem;
+      font-weight: 600;
+      list-style: none;
+    }
+    .p-more > summary:hover { border-color: var(--accent); }
+    .p-parish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-top: 8px; }
+    .p-parish-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.83rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+    }
     .photo-clickable { cursor: zoom-in; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
     .photo-clickable:hover { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25); transform: translateY(-1px); }
-    .photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-    .photo-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 14px; }
+    .photo-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow: hidden; }
     .photo-card-thumb { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: #090e1a; }
     .photo-modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(4px); z-index: 9999; display: none; overflow-y: auto; padding: 18px; }
     .photo-modal-backdrop.open { display: block; }
@@ -742,7 +934,7 @@ a.person-link { text-underline-offset: 2px; }
       <option value="en">English</option>
     </select>
     <div class="stats">
-      <div class="stat"><div class="val" id="stat-persons">140</div><div class="lbl">Persons</div></div>
+      <div class="stat"><div class="val" id="stat-persons">141</div><div class="lbl">Persons</div></div>
       <div class="stat"><div class="val" id="stat-families">54</div><div class="lbl">Families</div></div>
       <div class="stat"><div class="val" id="stat-flagged">0</div><div class="lbl">Low Conf (&lt;60%)</div></div>
     </div>
@@ -752,7 +944,6 @@ a.person-link { text-underline-offset: 2px; }
     <button type="button" class="back-btn" id="nav-back" disabled>← Назад</button>
     <button class="tab-btn active" data-tab="tree">Tree View &amp; Confidence</button>
     <button class="tab-btn" data-tab="persons" id="tab-btn-persons"></button>
-    <button class="tab-btn" data-tab="investigations">Person Investigations &amp; Artifacts</button>
     <button class="tab-btn" data-tab="stories" id="tab-btn-stories"></button>
     <button class="tab-btn" data-tab="history" id="tab-btn-history"></button>
     <button class="tab-btn" data-tab="videos" id="tab-btn-videos"></button>
@@ -855,8 +1046,8 @@ a.person-link { text-underline-offset: 2px; }
 
           <div class="btn-group" style="margin-bottom:10px">
             <button type="button" id="btn-reroot" title="Rebuild the tree starting from this person">Tree from this person</button>
-            <button type="button" id="btn-open-inv" style="display:none;border-color:var(--accent);color:var(--accent)">Open Investigation</button>
-            <button type="button" id="btn-open-story" style="display:none;border-color:var(--green);color:var(--green)">Full Story &amp; Geo Path</button>
+            <button type="button" id="btn-open-story" style="display:none;border-color:var(--green);color:var(--green)">Open Person Page</button>
+            <button type="button" id="btn-open-inv" style="display:none;border-color:var(--accent);color:var(--accent)">Archival Dossier</button>
           </div>
         </div>
       </aside>
@@ -942,15 +1133,6 @@ a.person-link { text-underline-offset: 2px; }
       <span class="count-note" id="persons-count"></span>
     </div>
     <div id="persons-dir-body"></div>
-  </section>
-
-  <!-- TAB 2: PERSON INVESTIGATIONS & ARTIFACTS -->
-  <section id="tab-investigations" class="tab-panel">
-    <div class="controls">
-      <select id="inv-select"></select>
-      <span class="count-note">Artifacts in <span class="code">artifacts/</span> · Dossiers in <span class="code">investigations/</span></span>
-    </div>
-    <div id="inv-content"></div>
   </section>
 
   <!-- TAB 3: FINDINGS -->
@@ -1110,6 +1292,12 @@ a.person-link { text-underline-offset: 2px; }
         <option value="other">Other / Connected</option>
       </select>
       <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:var(--text);cursor:pointer">
+        <input type="checkbox" id="story-only-docs"> With docs / photos
+      </label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:var(--text);cursor:pointer">
+        <input type="checkbox" id="story-only-inv"> With dossier
+      </label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:var(--text);cursor:pointer">
         <input type="checkbox" id="story-only-km"> With geo routes (&gt;0 km)
       </label>
       <button type="button" id="story-prev">← Prev</button>
@@ -1241,16 +1429,16 @@ a.person-link { text-underline-offset: 2px; }
   </div>
 </div>
 
-<script src="tree_data.js?v=41e3d112"></script>
-<script src="investigations_data.js?v=1a5ce7b3"></script>
-<script src="stories_data.js?v=903ce067"></script>
-<script src="families_migration_data.js?v=369c486a"></script>
-<script src="history_data.js?v=25d30a84"></script>
-<script src="videos_data.js?v=3892a2d3"></script>
-<script src="places_data.js?v=33e5f7da"></script>
-<script src="findings_data.js?v=dad444ed"></script>
-<script src="source_links.js?v=9d3aea95"></script>
-<script src="i18n.js?v=6bc4db9e"></script>
+<script src="tree_data.js?v=2dfdc96c"></script>
+<script src="investigations_data.js?v=f6dfb186"></script>
+<script src="stories_data.js?v=a6b9f881"></script>
+<script src="families_migration_data.js?v=548f8677"></script>
+<script src="history_data.js?v=eb94a35e"></script>
+<script src="videos_data.js?v=2f6d4e3e"></script>
+<script src="places_data.js?v=a1c853e1"></script>
+<script src="findings_data.js?v=c7ecc24c"></script>
+<script src="source_links.js?v=cada54c1"></script>
+<script src="i18n.js?v=90e208aa"></script>
 <script>
 collectStaticLabels(); // before anything is rendered into the page
 
@@ -1757,10 +1945,10 @@ function selectPerson(pid) {
   document.getElementById("insp-conf-val").className = `conf-pill ${confClass(c)}`;
   renderWhySummary(c, rsn);
   const invBtn = document.getElementById("btn-open-inv");
-  if (typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[pid]) {
+  if (invBtn && typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[pid]) {
     invBtn.style.display = "inline-block";
-    invBtn.onclick = () => openInvestigationTab(pid);
-  } else {
+    invBtn.onclick = () => openStoryTab(pid, "sec-dossier");
+  } else if (invBtn) {
     invBtn.style.display = "none";
   }
   const storyBtn = document.getElementById("btn-open-story");
@@ -1891,13 +2079,26 @@ function renderSourceCell(f) {
   KNOWN_RESOURCE_LINKS.forEach(r => {
     if (r.match.test(combined)) addChip(r.label, r.url, r.local);
   });
-  return `<div>${mdInline(f.source)}</div>${chips.length ? `<div class="res-links">${chips.join("")}</div>` : ""}`;
+  let linksHtml = "";
+  if (chips.length > 5) {
+    const head = chips.slice(0, 4).join("");
+    const tail = chips.slice(4).join("");
+    linksHtml = `<div class="res-links">${head}</div><details class="p-more" style="margin-top:5px"><summary style="font-size:0.73rem;padding:2px 8px">${tr("Ещё ссылки ({n})", { n: chips.length - 4 })}</summary><div class="res-links" style="margin-top:5px">${tail}</div></details>`;
+  } else if (chips.length) {
+    linksHtml = `<div class="res-links">${chips.join("")}</div>`;
+  }
+  return `<div>${mdInline(f.source)}</div>${linksHtml}`;
 }
 
 function renderTargetCell(target) {
   const html = String(target).replace(/\b(I\d{4})\b/g, id => {
     const p = typeof TREE_PERSONS !== "undefined" ? TREE_PERSONS[id] : null;
     const pLabel = p ? `${p.name}${p.birth ? ` (${trDate(p.birth)})` : ""}` : "";
+    if (typeof TREE_STORIES !== "undefined" && TREE_STORIES[id]) {
+      const hasInv = typeof INVESTIGATIONS !== "undefined" && !!INVESTIGATIONS[id];
+      const tip = pLabel ? `${pLabel} — ${tr("Открыть страницу персоны {id}", { id })}` : tr("Открыть страницу персоны {id}", { id });
+      return `<span class="target-link" onclick="openStoryTab('${id}'${hasInv ? ",'sec-dossier'" : ""})" title="${escHtml(tip)}">${id}</span>`;
+    }
     if (typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[id]) {
       const tip = pLabel ? `${pLabel} — ${tr("Открыть расследование {id}", { id })}` : tr("Открыть расследование {id}", { id });
       return `<span class="target-link" onclick="openInvestigationById('${id}')" title="${escHtml(tip)}">${id}</span>`;
@@ -1912,7 +2113,7 @@ function renderTargetCell(target) {
 }
 
 function openInvestigationById(id) {
-  openInvestigationTab(id);
+  openStoryTab(id, (typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[id]) ? "sec-dossier" : "");
 }
 
 function findingProbWhy(f) {
@@ -2200,8 +2401,8 @@ function renderDirPersonLink(pid, showDates = true) {
     <span class="code">${pid}</span>
     <span class="conf-pill ${confClass(c)}">${c}%</span>
     ${dates ? `<span class="dates-tag">(${escHtml(dates)})</span>` : ""}
-    ${hasStory ? ` · <span class="target-link" style="font-size:0.76rem" onclick="openStoryTab('${pid}')">${tr("история")}</span>` : ""}
-    ${hasInv ? ` · <span class="target-link" style="font-size:0.76rem" onclick="openInvestigationTab('${pid}')">${tr("досье")}</span>` : ""}
+    ${hasStory ? ` · <span class="target-link" style="font-size:0.76rem" onclick="openStoryTab('${pid}')">${tr("страница")}</span>` : ""}
+    ${hasInv ? ` · <span class="target-link" style="font-size:0.76rem" onclick="openStoryTab('${pid}','sec-dossier')">${tr("досье")}</span>` : ""}
   `;
 }
 
@@ -2372,8 +2573,8 @@ function renderPersonsTable(body, countNote) {
           <span class="cell-label">${tr("Actions")}</span>
           <div class="dir-actions">
             <button type="button" onclick="jumpToTreePerson('${p.id}')">${tr("Tree")}</button>
-            ${hasStory ? `<button type="button" onclick="openStoryTab('${p.id}')" style="border-color:var(--green);color:var(--green)">${tr("История")}</button>` : ""}
-            ${hasInv ? `<button type="button" onclick="openInvestigationTab('${p.id}')" style="border-color:var(--accent);color:var(--accent)">${tr("Досье")}</button>` : ""}
+            ${hasStory ? `<button type="button" onclick="openStoryTab('${p.id}')" style="border-color:var(--green);color:var(--green)">${tr("Страница")}</button>` : ""}
+            ${hasInv ? `<button type="button" onclick="openStoryTab('${p.id}','sec-dossier')" style="border-color:var(--accent);color:var(--accent)">${tr("Досье")}</button>` : ""}
           </div>
         </td>
       </tr>
@@ -2634,123 +2835,12 @@ function jumpToTreePerson(pid) {
 }
 
 function openInvestigationTab(pid) {
-  switchTab("investigations");
-  const sel = document.getElementById("inv-select");
-  if (INVESTIGATIONS[pid]) sel.value = pid;
-  renderInvestigation();
+  openStoryTab(pid, (typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[pid]) ? "sec-dossier" : "");
 }
 
-function initInvestigations() {
-  const sel = document.getElementById("inv-select");
-  if (typeof INVESTIGATIONS === "undefined") return;
-  Object.values(INVESTIGATIONS).forEach(inv => {
-    const o = document.createElement("option");
-    o.value = inv.personId;
-    const plain = s => (s || "").replace(/<[^>]+>/g, "");
-    o.textContent = `${inv.personId} — ${plain(inv.title)}${inv.dates ? ` (${plain(inv.dates)})` : ""}`;
-    sel.appendChild(o);
-  });
-  sel.addEventListener("change", renderInvestigation);
-  renderInvestigation();
-}
+function initInvestigations() {}
 
-function renderInvestigation() {
-  const pid = document.getElementById("inv-select").value;
-  const inv = INVESTIGATIONS[pid];
-  const el = document.getElementById("inv-content");
-  if (!inv) { el.innerHTML = ""; return; }
-
-  const artCards = (inv.artifacts || []).map(aid => {
-    const a = ARTIFACTS.find(x => x.id === aid);
-    if (!a) return "";
-    const isDoc = a.type === "document";
-    return `
-      <div class="card" style="margin-bottom:16px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
-          <h3 style="border:none;margin:0;padding:0">${a.id}: ${a.title}</h3>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            ${a.source_url ? `<a class="res-link" href="${a.source_url}" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem;padding:4px 8px">${tr("Оригинал в архиве")} ↗</a>` : ""}
-            <button type="button" onclick="openPhotoModal('${a.id}', '${(a.colorized_file || a.restored_file) ? "enh" : "orig"}')" style="border-color:var(--accent);color:var(--accent);font-size:0.78rem">${tr(isDoc ? "Расшифровка и разбор документа" : "История фото и разбор деталей")} 🔍</button>
-          </div>
-        </div>
-        <div style="color:var(--muted);font-size:0.84rem;margin-bottom:10px">
-          ${a.doc_category ? `<span class="badge b-archival" style="margin-right:6px">${escHtml(a.doc_category)}</span>` : ""}
-          <strong>${tr("Date")}:</strong> ${a.date} &nbsp;|&nbsp; <strong>${tr("Location")}:</strong> ${a.place_title || a.location}
-          ${a.archive_ref ? `<div style="margin-top:3px"><strong>${tr("Архивный шифр")}:</strong> <code>${escHtml(a.archive_ref)}</code></div>` : ""}
-        </div>
-        <div style="display:grid;grid-template-columns:minmax(260px,1.2fr) 1fr;gap:16px;align-items:start">
-          <div>
-            ${(a.colorized_file || a.restored_file) ? `
-              <div style="margin-bottom:8px">
-                <div class="insp-label" style="margin-bottom:4px">${tr(a.restored_file ? "Отреставрированная версия" : "Цветная историческая реконструкция")} (${tr("клик по фото — история")})</div>
-                <img class="photo-clickable" onclick="openPhotoModal('${a.id}', 'enh')" src="${a.restored_file || a.colorized_file}" alt="${a.title}" style="width:100%;border-radius:8px;border:1px solid var(--border)">
-              </div>
-              <div>
-                <div class="insp-label" style="margin-bottom:4px">${tr("Оригинал (скан — клик по фото — история)")}</div>
-                <img class="photo-clickable" onclick="openPhotoModal('${a.id}', 'orig')" src="${a.file}" alt="${a.title}" style="width:100%;border-radius:8px;border:1px solid var(--border)">
-              </div>` : `<div><div class="insp-label" style="margin-bottom:4px">${tr(isDoc ? "Расшифровка и разбор документа" : "Клик по фото — история и разбор деталей")}</div><img class="photo-clickable" onclick="openPhotoModal('${a.id}', 'orig')" src="${a.file}" alt="${a.title}" style="width:100%;border-radius:8px;border:1px solid var(--border)"></div>`}
-          </div>
-          <div>
-            <div class="insp-label">${tr(isDoc ? "Персоны в документе" : "People in Photo (Left to Right)")}</div>
-            <ol style="margin:6px 0 12px;padding-left:18px;font-size:0.85rem">
-              ${a.people.map(pp => `<li style="margin-bottom:4px">
-                <a href="#" onclick="jumpToTreePerson('${pp.id}');return false;" style="color:var(--accent);text-decoration:none;font-weight:600">${pp.name} (${pp.id})</a>
-                <div style="color:var(--muted);font-size:0.78rem">${pp.note}</div>
-              </li>`).join("")}
-            </ol>
-            ${isDoc && a.transcription && a.transcription.length ? `
-              <div class="insp-label">${tr("Полная расшифровка документа")}</div>
-              <ul style="margin:6px 0 12px;padding-left:18px;font-size:0.8rem;color:#e2e8f0">
-                ${a.transcription.slice(0, 8).map(t => `<li style="margin-bottom:3px">${mdInline(t)}</li>`).join("")}
-                ${a.transcription.length > 8 ? `<li style="color:var(--muted)"><em>… (${a.transcription.length} строк — откройте карточку полностью)</em></li>` : ""}
-              </ul>` : `
-              <div class="insp-label">${tr("Visual Analysis")}</div>
-              <ul style="margin:6px 0 0;padding-left:18px;font-size:0.82rem;color:#cbd5e1">
-                ${(a.visual_notes || []).map(vn => `<li style="margin-bottom:4px">${vn}</li>`).join("")}
-              </ul>`}
-          </div>
-        </div>
-      </div>`;
-  }).join("");
-
-  el.innerHTML = `
-    <div class="card" style="margin-bottom:16px">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <h3 style="border:none;margin:0;padding:0">${inv.personId} — ${inv.title}${inv.dates ? ` <span style="color:var(--muted);font-weight:500">(${inv.dates})</span>` : ""}${inv.status ? ` <span class="badge b-${/reference/i.test(inv.status) ? "applied" : "archival"}" style="vertical-align:middle">${tr(inv.status)}</span>` : ""}</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button onclick="jumpToTreePerson('${inv.personId}')">${tr("View in Tree")}</button>
-          <button onclick="openStoryTab('${inv.personId}')" style="border-color:var(--green);color:var(--green)">${tr("Full Story & Geo Path")}</button>
-        </div>
-      </div>
-      <p style="margin:10px 0 0;font-size:0.9rem">${inv.summary}</p>
-      ${(inv.facts && inv.facts.length) ? `<ul style="margin:10px 0 0;padding-left:18px;font-size:0.85rem;color:#cbd5e1">
-        ${inv.facts.map(f => `<li style="margin-bottom:3px;margin-left:${(f.depth || 0) * 14}px">${f.label ? `<strong>${tr(f.label)}:</strong> ` : ""}${f.value}</li>`).join("")}
-      </ul>` : ""}
-      ${inv.source ? `<div style="margin-top:10px;font-size:0.78rem;color:var(--muted)">${tr("Source of truth")}: <a href="${inv.source}" style="color:var(--accent)">${inv.source}</a></div>` : ""}
-    </div>
-    ${historyCard(pid)}
-    ${videoCard(pid)}
-    ${artCards}
-    ${(inv.sections || []).map(sec => `<div class="card" style="margin-bottom:16px">
-      <h3>${tr(sec.heading)}</h3>
-      ${renderSectionBlocks(sec.blocks)}
-    </div>`).join("")}
-    ${(inv.timeline && inv.timeline.length) ? `<div class="table-wrap">
-      <table>
-        <thead><tr><th>${tr("Date")}</th><th>${tr("Event / Fact")}</th><th>${tr("Confidence")}</th><th>${tr("Source")}</th></tr></thead>
-        <tbody>
-          ${inv.timeline.map(t => `<tr>
-            <td style="white-space:nowrap;font-weight:600">${t.date}</td>
-            <td>${t.event}</td>
-            <td><span class="conf-pill ${confClass(t.conf)}">${t.conf}%</span></td>
-            <td style="color:var(--muted)">${t.source}</td>
-          </tr>`).join("")}
-        </tbody>
-      </table>
-    </div>` : ""}`;
-  linkPeople(el);
-  linkHistory(el, [pid]);
-}
+function renderInvestigation() {}
 
 // Blocks come from export_investigations_js.py: h3 | p | ul | table (inline markdown already HTML)
 function renderSectionBlocks(blocks) {
@@ -2899,13 +2989,13 @@ function renderMapData() {
     });
 
     const evListHtml = pl.isHist
-      ? `<div style="margin:6px 0;font-size:12px">${pl.note}</div><div style="font-size:11px;color:#475569">${tr("Персоны")}: ${(pl.persons || []).map(pid => `<a href="#" onclick="jumpToTreePerson('${pid}');return false;">${pid}</a>${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[pid]) ? ` (<a href="#" onclick="openStoryTab('${pid}');return false;">${tr("история")}</a>)` : ""}`).join(", ")}</div>`
+      ? `<div style="margin:6px 0;font-size:12px">${pl.note}</div><div style="font-size:11px;color:#475569">${tr("Персоны")}: ${(pl.persons || []).map(pid => `<a href="#" onclick="jumpToTreePerson('${pid}');return false;">${pid}</a>${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[pid]) ? ` (<a href="#" onclick="openStoryTab('${pid}');return false;">${tr("страница")}</a>)` : ""}`).join(", ")}</div>`
       : `<ul style="margin:6px 0;padding-left:16px;max-height:190px;overflow:auto;font-size:12px">
           ${pl.filteredEvents.map(ev => `<li style="margin-bottom:4px">
             <strong>${tr(ev.eventType)}</strong>${ev.date ? ` (${trDate(ev.date)})` : ""}:
             <a href="#" onclick="jumpToTreePerson('${ev.personId}');return false;">${ev.personName} (${ev.personId})</a>
-            ${(typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[ev.personId]) ? ` · <a href="#" onclick="openInvestigationTab('${ev.personId}');return false;">${tr("досье")}</a>` : ""}
-            ${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[ev.personId]) ? ` · <a href="#" onclick="openStoryTab('${ev.personId}');return false;">${tr("история")}</a>` : ""}
+            ${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[ev.personId]) ? ` · <a href="#" onclick="openStoryTab('${ev.personId}');return false;">${tr("страница")}</a>` : ""}
+            ${(typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[ev.personId]) ? ` · <a href="#" onclick="openStoryTab('${ev.personId}','sec-dossier');return false;">${tr("досье")}</a>` : ""}
           </li>`).join("")}
         </ul>`;
 
@@ -2985,14 +3075,14 @@ function renderMapTable(filteredArg) {
     const precCls = pl.precision === "district" ? "prec-district" : "prec-exact";
     const precLbl = pl.precision === "db" ? tr("коорд. в БД") : pl.precision === "exact" ? tr("точное место") : tr("центр р-на/обл.");
     const peopleHtml = pl.isHist
-      ? `<div>${pl.note}</div><div style="margin-top:4px;font-size:0.78rem">${(pl.persons || []).map(pid => `<span class="target-link" onclick="jumpToTreePerson('${pid}')">${pid}</span>${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[pid]) ? ` (<span class="target-link" onclick="openStoryTab('${pid}')">${tr("история")}</span>)` : ""}`).join(", ")}</div>`
+      ? `<div>${pl.note}</div><div style="margin-top:4px;font-size:0.78rem">${(pl.persons || []).map(pid => `<span class="target-link" onclick="jumpToTreePerson('${pid}')">${pid}</span>${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[pid]) ? ` (<span class="target-link" onclick="openStoryTab('${pid}')">${tr("страница")}</span>)` : ""}`).join(", ")}</div>`
       : pl.filteredEvents.map(ev => `
           <div style="margin-bottom:3px;font-size:0.82rem">
             <span class="badge ${ev.eventType === "Birth" ? "b-applied" : ev.eventType === "Death" ? "b-rose" : "b-archival"}">${tr(ev.eventType)}</span>
             ${ev.date ? `<span style="color:var(--muted)">${trDate(ev.date)}</span>` : ""}
             <span class="target-link" onclick="jumpToTreePerson('${ev.personId}')" title="${tr("Показать в дереве")}">${ev.personName} (${ev.personId})</span>
-            ${(typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[ev.personId]) ? ` · <span class="target-link" onclick="openInvestigationTab('${ev.personId}')">${tr("досье")}</span>` : ""}
-            ${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[ev.personId]) ? ` · <span class="target-link" onclick="openStoryTab('${ev.personId}')">${tr("история")}</span>` : ""}
+            ${(typeof TREE_STORIES !== "undefined" && TREE_STORIES[ev.personId]) ? ` · <span class="target-link" onclick="openStoryTab('${ev.personId}')">${tr("страница")}</span>` : ""}
+            ${(typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[ev.personId]) ? ` · <span class="target-link" onclick="openStoryTab('${ev.personId}','sec-dossier')">${tr("досье")}</span>` : ""}
           </div>
         `).join("");
 
@@ -3071,7 +3161,11 @@ function mdInline(s) {
     const tail = bareUrl.slice(clean.length);
     return `<a href="${clean}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${clean}</a>${tail}`;
   });
-  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/(<a\b[^>]*>)|(\*\*([^*\n]+?)\*\*)|((?<![*\w\/="])\*([^*\n<>]+?)\*(?![*\w]))/g, (m, tag, b, btxt, it, itxt) => {
+    if (tag) return tag;
+    if (b) return `<strong>${btxt}</strong>`;
+    return `<em>${itxt}</em>`;
+  });
   out = out.replace(/`([^`]+)`/g, '<span class="code">$1</span>');
   return out;
 }
@@ -3201,6 +3295,10 @@ function findingTargetsPerson(targetStr, pid) {
   return false;
 }
 
+function isPhotoOnlyArtifact(a) {
+  return !!a && a.type !== "document";
+}
+
 function collectPersonDocuments(pid) {
   const docs = [];
   const seenUrls = new Set();
@@ -3218,10 +3316,11 @@ function collectPersonDocuments(pid) {
   // 1. Digitized archival documents & handwritten sheets in artifacts/
   if (typeof ARTIFACTS !== "undefined") {
     const storyArtIds = new Set(((typeof TREE_STORIES !== "undefined" && TREE_STORIES[pid]?.artifacts) || []).map(x => x.id));
+    const invArtIds = new Set((typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[pid]?.artifacts) || []);
     ARTIFACTS.forEach(a => {
-      if (a.type !== "document") return;
+      if (isPhotoOnlyArtifact(a)) return;
       const slot = (a.people || []).find(pp => pp.id === pid);
-      if (!slot && !storyArtIds.has(a.id)) return;
+      if (!slot && !storyArtIds.has(a.id) && !invArtIds.has(a.id)) return;
       const isDoc = a.type === "document";
       const links = [];
       const addExt = (label, raw) => {
@@ -3245,6 +3344,9 @@ function collectPersonDocuments(pid) {
         title: `${a.id}: ${a.title}`,
         desc: (slot && slot.note) || clipDocText(a.place_context || "", 150),
         meta: a.archive_ref || "",
+        file: a.file || "",
+        story_file: a.story_file || "",
+        transcription: a.transcription || [],
         pagesCount: (a.pages || []).length,
         links,
       });
@@ -3316,6 +3418,16 @@ function collectPersonDocuments(pid) {
   return docs;
 }
 
+function renderCompactDocLinks(links, maxInline) {
+  const list = links || [];
+  if (!list.length) return "";
+  const linkTag = l => `<a class="res-link" href="${escHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escHtml(l.label)} ↗</a>`;
+  const head = list.slice(0, maxInline).map(linkTag).join("");
+  if (list.length <= maxInline) return head;
+  const rest = list.slice(maxInline).map(linkTag).join("");
+  return `${head}<details class="doc-accordion" style="margin-top:4px"><summary>${tr("Ещё ссылки на архив ({n})", { n: list.length - maxInline })}</summary><div class="res-links" style="margin-top:6px">${rest}</div></details>`;
+}
+
 function renderInspectorDocuments(pid) {
   const wrap = document.getElementById("insp-docs-wrap");
   const listEl = document.getElementById("insp-docs");
@@ -3334,9 +3446,7 @@ function renderInspectorDocuments(pid) {
     const scanBtn = d.aid
       ? `<button type="button" class="insp-doc-btn" onclick="openPhotoModal('${d.aid}', 'orig')">${tr(d.isDoc ? "Открыть расшифровку" : "Скан и разбор")}${d.pagesCount > 1 ? ` (${d.pagesCount})` : ""} 🔍</button>`
       : "";
-    const extLinks = (d.links || []).map(l =>
-      `<a class="res-link" href="${escHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escHtml(l.label)} ↗</a>`
-    ).join("");
+    const extLinks = renderCompactDocLinks(d.links, 1);
     return `
       <div class="insp-doc-card">
         <div class="insp-doc-head">
@@ -3345,7 +3455,7 @@ function renderInspectorDocuments(pid) {
         <div class="insp-doc-meta">
           <span class="badge b-archival" style="font-size:0.68rem;padding:1px 6px;margin-right:4px">${escHtml(d.badge)}</span>
           ${d.date ? `<span>${escHtml(trDate(d.date))}</span>` : ""}
-          ${d.meta ? `<div style="margin-top:3px"><span class="code">${escHtml(d.meta)}</span></div>` : ""}
+          ${d.meta ? `<div class="p-doc-cipher" style="margin-top:4px">${escHtml(d.meta)}</div>` : ""}
         </div>
         ${d.desc ? `<div class="insp-doc-desc">${escHtml(d.desc)}</div>` : ""}
         <div class="insp-doc-links">${scanBtn}${extLinks}</div>
@@ -3380,11 +3490,16 @@ function getFilteredStories() {
   if (typeof TREE_STORIES === "undefined") return [];
   const q = (document.getElementById("story-search")?.value || "").trim().toLowerCase();
   const br = document.getElementById("story-branch")?.value || "all";
+  const onlyDocs = document.getElementById("story-only-docs")?.checked || false;
+  const onlyInv = document.getElementById("story-only-inv")?.checked || false;
   const onlyKm = document.getElementById("story-only-km")?.checked || false;
   return Object.values(TREE_STORIES).filter(s => {
     if (br !== "all" && (s.branch || "other") !== br) return false;
     if (onlyKm && !(s.totalKm > 0)) return false;
+    if (onlyInv && (typeof INVESTIGATIONS === "undefined" || !INVESTIGATIONS[s.id])) return false;
+    if (onlyDocs && !collectPersonDocuments(s.id).length && !(s.artifacts && s.artifacts.length)) return false;
     if (q) {
+      const inv = typeof INVESTIGATIONS !== "undefined" ? INVESTIGATIONS[s.id] : null;
       const hay = [
         s.id, s.name, s.dates, s.birthPlace, s.deathPlace,
         s.anchor?.title || "",
@@ -3392,7 +3507,10 @@ function getFilteredStories() {
         ...(s.notes || []),
         ...(s.auditNotes || []),
         ...(s.findings || []).map(f => `${f.title} ${f.target} ${f.source} ${f.note}`),
-        ...(s.extLinks || []).map(l => `${l.label} ${l.url}`)
+        ...(s.extLinks || []).map(l => `${l.label} ${l.url}`),
+        ...(s.openQuestions || []).map(oq => `${oq.section} ${oq.text}`),
+        ...(s.archiveRequests || []).map(rq => `${rq.title} ${rq.where} ${rq.excerpt}`),
+        inv ? `${inv.summary} ${(inv.sections || []).map(sec => sec.heading).join(" ")}` : ""
       ].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
     }
@@ -3406,7 +3524,7 @@ function populateStorySelect(preferId) {
   const list = getFilteredStories();
   const total = Object.keys(TREE_STORIES).length;
   const countEl = document.getElementById("story-count");
-  if (countEl) countEl.textContent = tr("Stories: {n} / {total}", { n: list.length, total });
+  if (countEl) countEl.textContent = tr("Pages: {n} / {total}", { n: list.length, total });
 
   const prevVal = preferId || sel.value;
   sel.innerHTML = "";
@@ -3415,7 +3533,8 @@ function populateStorySelect(preferId) {
     o.value = s.id;
     const dStr = s.dates && s.dates !== "?" ? ` (${trDate(s.dates)})` : "";
     const kmStr = s.totalKm > 0 ? ` · ${s.totalKm} ${tr("км")}` : "";
-    o.textContent = `${s.id} — ${s.name}${dStr}${kmStr}`;
+    const invTag = (typeof INVESTIGATIONS !== "undefined" && INVESTIGATIONS[s.id]) ? ` · ${tr("досье")}` : "";
+    o.textContent = `${s.id} — ${s.name}${dStr}${invTag}${kmStr}`;
     sel.appendChild(o);
   });
 
@@ -3428,21 +3547,29 @@ function populateStorySelect(preferId) {
   renderStory(sel.value);
 }
 
-function openStoryTab(pid) {
+function openStoryTab(pid, targetSecId = "") {
   if (typeof TREE_STORIES === "undefined" || !TREE_STORIES[pid]) return;
   const sel = document.getElementById("story-select");
   const curHas = sel && Array.from(sel.options).some(o => o.value === pid);
   if (!curHas) {
     const sEl = document.getElementById("story-search");
     const bEl = document.getElementById("story-branch");
+    const dEl = document.getElementById("story-only-docs");
+    const iEl = document.getElementById("story-only-inv");
     const kEl = document.getElementById("story-only-km");
     if (sEl) sEl.value = "";
     if (bEl) bEl.value = "all";
+    if (dEl) dEl.checked = false;
+    if (iEl) iEl.checked = false;
     if (kEl) kEl.checked = false;
   }
   populateStorySelect(pid);
   switchTab("stories");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (targetSecId) {
+    setTimeout(() => document.getElementById(targetSecId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
 
 function initStories() {
@@ -3450,6 +3577,8 @@ function initStories() {
   const sel = document.getElementById("story-select");
   const sEl = document.getElementById("story-search");
   const bEl = document.getElementById("story-branch");
+  const dEl = document.getElementById("story-only-docs");
+  const iEl = document.getElementById("story-only-inv");
   const kEl = document.getElementById("story-only-km");
   const prevBtn = document.getElementById("story-prev");
   const nextBtn = document.getElementById("story-next");
@@ -3458,6 +3587,8 @@ function initStories() {
   if (sel) sel.addEventListener("change", () => renderStory(sel.value));
   if (sEl) sEl.addEventListener("input", () => populateStorySelect(sel?.value));
   if (bEl) bEl.addEventListener("change", () => populateStorySelect(sel?.value));
+  if (dEl) dEl.addEventListener("change", () => populateStorySelect(sel?.value));
+  if (iEl) iEl.addEventListener("change", () => populateStorySelect(sel?.value));
   if (kEl) kEl.addEventListener("change", () => populateStorySelect(sel?.value));
   if (prevBtn) prevBtn.addEventListener("click", () => {
     if (!sel || sel.selectedIndex <= 0) return;
@@ -3486,9 +3617,150 @@ function renderStory(pid) {
   }
   const s = TREE_STORIES[pid];
   const tp = (typeof TREE_PERSONS !== "undefined") ? TREE_PERSONS[pid] : null;
-  const hasInv = (typeof INVESTIGATIONS !== "undefined") && !!INVESTIGATIONS[pid];
+  const inv = (typeof INVESTIGATIONS !== "undefined") ? INVESTIGATIONS[pid] : null;
+  const hasInv = !!inv;
   const brLbl = tr(BRANCH_LABELS[s.branch] || "") || s.branch || "—";
   const brCol = (typeof BRANCH_COLORS !== "undefined" && BRANCH_COLORS[s.branch]) || "#94a3b8";
+
+  // 1) Collect ALL relevant documents via unified collectPersonDocuments(pid) + remaining extLinks
+  const allDocs = collectPersonDocuments(pid);
+  const shownUrlKeys = new Set();
+  const shownTokens = new Set();
+  allDocs.forEach(d => (d.links || []).forEach(l => {
+    const k = docUrlKey(l.url);
+    if (k) shownUrlKeys.add(k);
+    docRecordTokens(l.url).forEach(t => shownTokens.add(t));
+  }));
+  const extraExt = (s.extLinks || []).filter(l => {
+    const u = cleanDocUrl(l.url || "");
+    const k = docUrlKey(u);
+    const toks = docRecordTokens(u);
+    if (!k || shownUrlKeys.has(k) || toks.some(t => shownTokens.has(t))) return false;
+    shownUrlKeys.add(k);
+    toks.forEach(t => shownTokens.add(t));
+    return true;
+  }).map(l => ({ label: formatArchiveDocLabel(l.url) || l.label, url: cleanDocUrl(l.url) }));
+
+  const docArtifacts = allDocs.filter(d => d.kind === "artifact");
+  const docRefs = allDocs.filter(d => d.kind !== "artifact");
+
+  // 2) Collect ALL photos (merging s.artifacts photos + any extra photo referenced by dossier)
+  const photoArts = [];
+  const seenPhotoIds = new Set();
+  const addPhotoArt = a => {
+    if (!isPhotoOnlyArtifact(a) || seenPhotoIds.has(a.id)) return;
+    seenPhotoIds.add(a.id);
+    photoArts.push(a);
+  };
+  (s.artifacts || []).forEach(addPhotoArt);
+  if (inv && Array.isArray(inv.artifacts) && typeof ARTIFACTS !== "undefined") {
+    inv.artifacts.forEach(aid => {
+      const fullA = ARTIFACTS.find(x => x.id === aid);
+      if (fullA) {
+        const slot = (fullA.people || []).find(pp => pp.id === pid);
+        addPhotoArt({ ...fullA, note: (slot && slot.note) || tr("упоминается в досье") });
+      }
+    });
+  }
+
+  const totalDocsCount = allDocs.length + extraExt.length;
+
+  const docsHtml = `
+    <div class="card" id="sec-docs" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <h3 style="margin:0;border:none;padding:0">${tr("Релевантные документы и первоисточники")} (${totalDocsCount})</h3>
+      </div>
+      ${docArtifacts.length ? `
+        <div class="insp-label" style="margin-top:6px;margin-bottom:8px">${tr("Оцифрованные архивные документы и рукописи")} (${docArtifacts.length})</div>
+        <div class="p-docs-grid">
+          ${docArtifacts.map(d => {
+            const fullA = typeof ARTIFACTS !== "undefined" ? ARTIFACTS.find(x => x.id === d.aid) : null;
+            const thumb = d.file || fullA?.file || "";
+            const pages = fullA?.pages || [];
+            const tx = d.transcription?.length ? d.transcription : (fullA?.transcription || []);
+            const isDoc = d.isDoc;
+            const hasPageMeta = pages.some(pg => pg.why || pg.source_url);
+            const stripHtml = pages.length > 1
+              ? `<div class="doc-thumb-strip" title="${tr("Нажмите на миниатюру, чтобы открыть нужный скан")}">
+                  ${pages.map((pg, pi) => `
+                    <div class="doc-mini-thumb" onclick="openPhotoModal('${d.aid}', 'orig', ${pi})" title="${escHtml(pg.label || tr("Скан {n}", { n: pi + 1 }))}">
+                      <img src="${escHtml(pg.file)}" alt="${escHtml(pg.label || "")}" loading="lazy">
+                      <span class="doc-mini-num">${pi + 1}</span>
+                    </div>`).join("")}
+                </div>`
+              : "";
+            const pagesAccordion = hasPageMeta
+              ? `<details class="doc-accordion">
+                  <summary>${tr("Сканы и почему они релевантны ({n})", { n: pages.length })}</summary>
+                  <div>
+                    ${pages.map((pg, pi) => `
+                      <div class="doc-page-row">
+                        <div style="font-weight:600;color:#e2e8f0">${tr("Скан {n}", { n: pi + 1 })}: ${escHtml(pg.label || "")}</div>
+                        ${pg.why ? `<div style="color:#cbd5e1"><strong style="color:var(--green)">${tr("Почему релевантно")}:</strong> ${mdInline(pg.why)}</div>` : ""}
+                        <div class="res-links" style="margin-top:2px">
+                          <button type="button" class="insp-doc-btn" onclick="openPhotoModal('${d.aid}', 'orig', ${pi})">${tr("Открыть скан")} 🔍</button>
+                          ${pg.source_url ? `<a class="res-link" href="${escHtml(pg.source_url)}" target="_blank" rel="noopener noreferrer">${tr("Кадр в архиве")} ↗</a>` : ""}
+                        </div>
+                      </div>`).join("")}
+                  </div>
+                </details>`
+              : "";
+            return `<div class="insp-doc-card" style="display:flex;flex-direction:column;gap:8px;padding:13px 14px">
+              <div style="display:flex;gap:11px;align-items:flex-start">
+                ${thumb ? `<img class="photo-clickable" onclick="openPhotoModal('${d.aid}', 'orig')" src="${thumb}" alt="${escHtml(d.title)}" style="width:76px;height:96px;object-fit:cover;object-position:top center;border-radius:6px;border:1px solid var(--border);flex-shrink:0" loading="lazy">` : ""}
+                <div style="min-width:0;flex:1">
+                  <div class="insp-doc-title">${escHtml(d.title)}</div>
+                  <div class="insp-doc-meta" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center">
+                    <span class="badge b-archival" style="font-size:0.68rem;padding:1px 6px">${escHtml(d.badge)}</span>
+                    ${d.date ? `<span>${escHtml(trDate(d.date))}</span>` : ""}
+                    ${d.pagesCount > 1 ? `<span class="badge b-rose" style="font-size:0.66rem;padding:1px 5px">${tr("Листов: {n}", { n: d.pagesCount })}</span>` : ""}
+                  </div>
+                  ${d.desc ? `<div class="insp-doc-desc" style="margin-top:5px">${escHtml(d.desc)}</div>` : ""}
+                </div>
+              </div>
+              ${d.meta ? `<div class="p-doc-cipher">${escHtml(d.meta)}</div>` : ""}
+              ${stripHtml}
+              ${pagesAccordion}
+              ${tx.length ? `<details class="doc-accordion">
+                <summary>${tr("Расшифровка документа ({n})", { n: tx.length })}</summary>
+                <ul style="margin:6px 0 0;padding-left:16px">
+                  ${tx.slice(0, 10).map(ln => `<li style="margin-bottom:3px">${mdInline(ln)}</li>`).join("")}
+                  ${tx.length > 10 ? `<li style="color:var(--muted)"><em>… (${tx.length} строк — откройте карточку полностью)</em></li>` : ""}
+                </ul>
+              </details>` : ""}
+              <div class="insp-doc-links" style="margin-top:auto;padding-top:2px">
+                <button type="button" class="insp-doc-btn" onclick="openPhotoModal('${d.aid}', 'orig')">${tr(isDoc ? "Открыть расшифровку" : "Скан и разбор")}${d.pagesCount > 1 ? ` (${d.pagesCount})` : ""} 🔍</button>
+                ${renderCompactDocLinks(d.links, 2)}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>` : ""}
+
+      ${docRefs.length ? `
+        <div class="insp-label" style="margin-top:8px;margin-bottom:8px">${tr("Архивные документы, шифры и ссылки из заметок и находок")} (${docRefs.length})</div>
+        <div class="p-docs-grid refs">
+          ${docRefs.map(d => `<div class="insp-doc-card" style="display:flex;flex-direction:column;gap:6px">
+            <div class="insp-doc-title">${escHtml(d.title)}</div>
+            <div class="insp-doc-meta" style="display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center">
+              <span class="badge b-applied" style="font-size:0.68rem;padding:1px 6px">${escHtml(d.badge)}</span>
+              ${d.date ? `<span>${escHtml(trDate(d.date))}</span>` : ""}
+            </div>
+            ${d.meta ? `<div class="p-doc-cipher">${escHtml(d.meta)}</div>` : ""}
+            ${d.desc ? `<div class="insp-doc-desc">${escHtml(d.desc)}</div>` : ""}
+            <div class="insp-doc-links" style="margin-top:auto">
+              ${renderCompactDocLinks(d.links, 3)}
+            </div>
+          </div>`).join("")}
+        </div>` : ""}
+
+      ${extraExt.length ? `
+        <div class="insp-label" style="margin-top:8px;margin-bottom:6px">${tr("Дополнительные архивные ссылки")} (${extraExt.length})</div>
+        <div class="res-links">
+          ${extraExt.map(l => `<a class="res-link" href="${escHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escHtml(tr(l.label))} ↗</a>`).join("")}
+        </div>` : ""}
+
+      ${!totalDocsCount ? `<p style="margin:0;color:var(--muted);font-size:0.86rem">${tr("Оцифрованные архивные документы к этой персоне пока не прикреплены — откройте разделы «Исторический контекст», «Ближайшие приходы» и «Открытые вопросы» ниже.")}</p>` : ""}
+    </div>`;
 
   const relLabel = { Birth: "birth child", Stepchild: "stepchild" };
   const chipHtml = (list, labelKey) => (list || []).map(item => `
@@ -3553,43 +3825,61 @@ function renderStory(pid) {
       </table>
     </div>` : "";
 
-  const parishesHtml = (s.parishes && s.parishes.length) ? `
-    <div class="insp-label" style="margin-top:10px">${tr("Ближайшие исторические приходы, архивы и опорные пункты (по геодезической прямой)")}</div>
-    <ul style="margin:6px 0 0;padding-left:18px;font-size:0.85rem">
-      ${s.parishes.map(pr => `<li style="margin-bottom:4px">
-        <a href="${pr.osmUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${escHtml(pr.title)}</a>
-        — <strong>${pr.km} ${tr("км")}</strong> <span style="color:var(--muted)">(${escHtml(tr(pr.direction))})</span>
-      </li>`).join("")}
-    </ul>` : "";
+  const renderCollapsible = (list, limit, renderFn) => list.length <= limit
+    ? list.map(renderFn).join("")
+    : `${list.slice(0, limit).map(renderFn).join("")}<details class="p-more"><summary>${tr("Показать ещё ({n})", { n: list.length - limit })} ▾</summary><div style="margin-top:8px">${list.slice(limit).map(renderFn).join("")}</div></details>`;
 
-  const bgHtml = (s.background?.length || s.notes?.length || s.auditNotes?.length) ? `
-    <div class="card" style="margin-bottom:16px">
-      <h3>${tr("Исторический контекст, эпоха и заметки")}</h3>
-      ${s.background?.length ? `<ul style="margin:0 0 10px;padding-left:18px;font-size:0.87rem">${s.background.map(b => `<li style="margin-bottom:6px">${mdInline(b)}</li>`).join("")}</ul>` : ""}
-      ${s.notes?.length ? `<div class="insp-label" style="margin-top:10px">${tr("Записи из базы данных (Notes)")}</div><ul style="margin:6px 0 10px;padding-left:18px;font-size:0.85rem;color:#cbd5e1">${s.notes.map(n => `<li style="margin-bottom:6px">${mdInline(n)}</li>`).join("")}</ul>` : ""}
-      ${s.auditNotes?.length ? `<div class="insp-label" style="margin-top:10px">${tr("Данные архивного и возрастного аудита")}</div><ul style="margin:6px 0 0;padding-left:18px;font-size:0.85rem;color:#cbd5e1">${s.auditNotes.map(n => `<li style="margin-bottom:5px">${mdInline(n)}</li>`).join("")}</ul>` : ""}
+  const splitTag = txt => {
+    const m = String(txt || "").match(/^\s*\[([^\]]{2,110})\]\s*([\s\S]+)$/);
+    return m ? { tag: m[1].trim(), body: m[2].trim() } : { tag: "", body: String(txt || "").trim() };
+  };
+
+  const parishesHtml = (s.parishes && s.parishes.length) ? `
+    <div class="insp-label" style="margin-top:12px">${tr("Ближайшие исторические приходы, архивы и опорные пункты (по геодезической прямой)")}</div>
+    <div class="p-parish-grid">
+      ${s.parishes.map(pr => `<div class="p-parish-item">
+        <a href="${pr.osmUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:500">${escHtml(pr.title)}</a>
+        <span style="white-space:nowrap;font-size:0.8rem"><strong style="color:var(--text)">${pr.km} ${tr("км")}</strong> <span style="color:var(--muted)">(${escHtml(tr(pr.direction))})</span></span>
+      </div>`).join("")}
     </div>` : "";
 
-  const mediaHtml = (s.artifacts?.length || s.dossier) ? `
-    <div class="card" style="margin-bottom:16px">
-      <h3>${tr("Фотоартефакты и архивное досье")}</h3>
-      ${s.dossier ? `<p style="margin:0 0 10px;font-size:0.86rem">${tr("Подробное досье")}: <a href="${s.dossier}" style="color:var(--accent)">${escHtml(s.dossier)}</a> ${hasInv ? `· <button onclick="openInvestigationTab('${s.id}')" style="margin-left:6px;font-size:0.76rem;padding:3px 9px">${tr("Открыть во вкладке Investigations")}</button>` : ""}</p>` : ""}
-      ${s.artifacts?.length ? `<div class="story-grid">${s.artifacts.map(a => {
+  const bgHtml = (s.background?.length || s.notes?.length || s.auditNotes?.length) ? `
+    <div class="card p-prose" style="margin-bottom:18px">
+      <h3>${tr("Исторический контекст, эпоха и заметки")}</h3>
+      ${s.background?.length ? s.background.map(b => `<div class="p-subcard"><div class="p-subcard-body">${mdInline(b)}</div></div>`).join("") : ""}
+      ${s.notes?.length ? `<div class="insp-label" style="margin:12px 0 8px">${tr("Записи из базы данных (Notes)")} (${s.notes.length})</div>${renderCollapsible(s.notes, 4, n => {
+        const { tag, body } = splitTag(n);
+        return `<div class="p-subcard">
+          ${tag ? `<div class="p-subcard-head"><span class="badge b-applied" style="font-size:0.71rem;padding:2px 8px;white-space:normal;text-align:left">${escHtml(tag)}</span></div>` : ""}
+          <div class="p-subcard-body">${mdInline(body)}</div>
+        </div>`;
+      })}` : ""}
+      ${s.auditNotes?.length ? `<div class="insp-label" style="margin:12px 0 8px">${tr("Данные архивного и возрастного аудита")} (${s.auditNotes.length})</div>${renderCollapsible(s.auditNotes, 3, n => {
+        const { tag, body } = splitTag(n);
+        return `<div class="p-subcard">
+          ${tag ? `<div class="p-subcard-head"><span class="badge b-archival" style="font-size:0.71rem;padding:2px 8px;white-space:normal;text-align:left">${escHtml(tag)}</span></div>` : ""}
+          <div class="p-subcard-body">${mdInline(body)}</div>
+        </div>`;
+      })}` : ""}
+    </div>` : "";
+
+  const mediaHtml = photoArts.length ? `
+    <div class="card" id="sec-photos" style="margin-bottom:16px">
+      <h3>${tr("Семейные фотографии")} (${photoArts.length})</h3>
+      <div class="story-grid">${photoArts.map(a => {
         const enh = a.restored_file || a.colorized_file;
         const enhLabel = tr(a.restored_file ? "Отреставрированная / улучшенная версия" : "Цветная и улучшенная версия");
-        const isDoc = a.type === "document";
         return `
         <div class="story-stat">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
             <div style="font-weight:600">${escHtml(a.id)}: ${escHtml(a.title)}</div>
-            <button type="button" onclick="openPhotoModal('${a.id}', '${enh ? "enh" : "orig"}')" style="font-size:0.72rem;padding:2px 7px;white-space:nowrap;border-color:var(--accent);color:var(--accent)">${tr(isDoc ? "Открыть расшифровку" : "История фото")} 🔍</button>
+            <button type="button" onclick="openPhotoModal('${a.id}', '${enh ? "enh" : "orig"}')" style="font-size:0.72rem;padding:2px 7px;white-space:nowrap;border-color:var(--accent);color:var(--accent)">${tr("История фото")} 🔍</button>
           </div>
-          ${a.doc_category ? `<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge b-archival">${escHtml(a.doc_category)}</span>${a.source_url ? `<a href="${a.source_url}" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem;color:var(--accent)">${tr("Оригинал в архиве")} ↗</a>` : ""}</div>` : ""}
           ${a.note ? `<div style="color:var(--muted);font-size:0.78rem;margin-top:3px">${escHtml(a.note)}</div>` : ""}
           <div style="display:grid;grid-template-columns:${enh ? "1fr 1fr" : "1fr"};gap:8px;margin-top:6px">
             <div>
               ${enh ? `<div class="insp-label" style="margin-bottom:2px">${tr("Оригинал")}</div>` : ""}
-              <img class="story-thumb photo-clickable" style="${isDoc ? "object-position:top center" : ""}" onclick="openPhotoModal('${a.id}', 'orig')" src="${a.file}" alt="${escHtml(a.title)}" title="${tr(isDoc ? "Расшифровка и разбор документа" : "Нажмите на фото, чтобы открыть разбор деталей и историю снимка")}" loading="lazy">
+              <img class="story-thumb photo-clickable" onclick="openPhotoModal('${a.id}', 'orig')" src="${a.file}" alt="${escHtml(a.title)}" title="${tr("Нажмите на фото, чтобы открыть разбор деталей и историю снимка")}" loading="lazy">
             </div>
             ${enh ? `<div>
               <div class="insp-label" style="margin-bottom:2px">${enhLabel}</div>
@@ -3597,47 +3887,112 @@ function renderStory(pid) {
             </div>` : ""}
           </div>
         </div>`;
-      }).join("")}</div>` : ""}
+      }).join("")}</div>
     </div>` : "";
 
-  const linksHtml = (s.extLinks && s.extLinks.length) ? `
-    <div class="card" style="margin-bottom:16px">
-      <h3>${tr("Архивные первоисточники и внешние ссылки")} (${s.extLinks.length})</h3>
-      <ul style="margin:6px 0 0;padding-left:18px;font-size:0.85rem">
-        ${s.extLinks.map(l => `<li style="margin-bottom:5px"><a href="${l.url}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${escHtml(tr(l.label))} ↗</a> <span style="color:var(--muted);font-size:0.76rem">${escHtml(l.url)}</span></li>`).join("")}
-      </ul>
+  const dossierHtml = inv ? `
+    <div class="card" id="sec-dossier" style="margin-bottom:16px;border-left:3px solid var(--accent)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <h3 style="margin:0;border:none;padding:0">${tr("Детальное архивное досье")} ${inv.status ? `<span class="badge b-${/reference/i.test(inv.status) ? "applied" : "archival"}" style="vertical-align:middle;margin-left:6px">${tr(inv.status)}</span>` : ""}</h3>
+        ${inv.source ? `<a class="res-link" href="${inv.source}" style="font-size:0.78rem;padding:3px 9px">${tr("Открыть Markdown-досье")} ↗</a>` : ""}
+      </div>
+      ${inv.summary ? `<p style="margin:6px 0 0;font-size:0.9rem">${inv.summary}</p>` : ""}
+      ${(inv.facts && inv.facts.length) ? `<ul style="margin:10px 0 0;padding-left:18px;font-size:0.86rem;color:#cbd5e1;line-height:1.6">
+        ${inv.facts.map(f => `<li style="margin-bottom:5px;margin-left:${(f.depth || 0) * 14}px">${f.label ? `<strong>${tr(f.label)}:</strong> ` : ""}${f.value}</li>`).join("")}
+      </ul>` : ""}
+      ${(inv.timeline && inv.timeline.length) ? `<div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th>${tr("Date")}</th><th>${tr("Event / Fact")}</th><th>${tr("Confidence")}</th><th>${tr("Source")}</th></tr></thead>
+          <tbody>
+            ${inv.timeline.map(t => `<tr>
+              <td style="white-space:nowrap;font-weight:600">${t.date}</td>
+              <td>${t.event}</td>
+              <td><span class="conf-pill ${confClass(t.conf)}">${t.conf}%</span></td>
+              <td style="color:var(--muted)">${t.source}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>` : ""}
+      ${(inv.sections && inv.sections.length) ? inv.sections.map(sec => `
+        <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border)">
+          <h4 style="margin:0 0 8px;color:var(--accent);font-size:0.96rem">${tr(sec.heading)}</h4>
+          ${renderSectionBlocks(sec.blocks)}
+        </div>`).join("") : ""}
+    </div>` : "";
+
+  const oqList = s.openQuestions || [];
+  const rqList = s.archiveRequests || [];
+  const questionsHtml = (oqList.length || rqList.length) ? `
+    <div class="card p-prose" id="sec-questions" style="margin-bottom:18px">
+      <h3>${tr("Открытые вопросы и релевантные архивные запросы")} (${oqList.length + rqList.length})</h3>
+      ${oqList.length ? `
+        <div class="insp-label" style="margin-bottom:8px">${tr("Открытые вопросы по этой персоне")} (${oqList.length})</div>
+        ${renderCollapsible(oqList, 3, q => `<div class="p-subcard">
+          <div class="p-subcard-head">
+            <span class="badge b-archival" style="font-size:0.71rem;padding:2px 8px;white-space:normal;text-align:left">${escHtml(q.section)}</span>
+          </div>
+          <div class="p-subcard-body">${mdInline(String(q.text || "").replace(/^-\s+/, ""))}</div>
+          ${q.file ? `<div class="p-subcard-meta"><a href="${escHtml(q.file)}" style="color:var(--accent)">${tr("список вопросов")} ↗</a></div>` : ""}
+        </div>`)}` : ""}
+      ${rqList.length ? `
+        <div class="insp-label" style="margin:${oqList.length ? "14px" : "0"} 0 8px">${tr("Релевантные архивные запросы")} (${rqList.length})</div>
+        ${renderCollapsible(rqList, 3, r => `<div class="p-subcard">
+          <div class="p-subcard-head" style="align-items:baseline">
+            <strong style="font-size:0.9rem;color:var(--text)">${mdInline(r.title)}</strong>
+          </div>
+          ${r.where ? `<div style="margin-bottom:6px;font-size:0.81rem;color:var(--muted)"><span class="badge b-applied" style="font-size:0.68rem;padding:1px 6px;margin-right:5px">${tr("Адресат")}</span>${mdInline(r.where)}</div>` : ""}
+          ${r.excerpt ? `<div class="p-subcard-body">${mdInline(r.excerpt)}</div>` : ""}
+          ${r.file ? `<div class="p-subcard-meta"><a class="res-link" href="${escHtml(r.file)}" style="font-size:0.75rem;padding:2px 8px">${tr("Открыть шаблон запроса")} ↗</a></div>` : ""}
+        </div>`)}` : ""}
     </div>` : "";
 
   const findingsHtml = (s.findings && s.findings.length) ? `
-    <div class="card" style="margin-bottom:16px">
+    <div class="card p-prose" style="margin-bottom:18px">
       <h3>${tr("Связанные находки исследования и проверки древа")} (${s.findings.length})</h3>
-      <ul style="margin:6px 0 0;padding-left:18px;font-size:0.85rem">
-        ${s.findings.map(f => {
-          const pn = parseInt(String(f.prob || "").replace(/\D+/g, ""), 10);
-          const pcls = !isNaN(pn) ? confClass(pn) : "c-med";
-          return `<li style="margin-bottom:7px">
-          <span class="conf-pill ${pcls}">${mdInline(f.prob || "—")}</span>
-          ${mdInline(f.title)}
-          <span style="color:var(--muted)">(${mdInline(f.source)}; ${tr("цель")}: ${mdInline(f.target)})</span>
-          ${f.note ? ` — ${mdInline(f.note)}` : ""}
-        </li>`;
-        }).join("")}
-      </ul>
+      ${renderCollapsible(s.findings, 4, f => {
+        const pn = parseInt(String(f.prob || "").replace(/\D+/g, ""), 10);
+        const pcls = !isNaN(pn) ? confClass(pn) : "c-med";
+        return `<div class="p-subcard">
+          <div class="p-subcard-head">
+            <span class="conf-pill ${pcls}">${mdInline(f.prob || "—")}</span>
+            <div style="font-weight:600;color:var(--text);flex:1;min-width:220px">${mdInline(f.title)}</div>
+          </div>
+          ${f.note ? `<div class="p-subcard-body">${mdInline(f.note)}</div>` : ""}
+          <div class="p-subcard-meta">
+            <span><strong>${tr("Источник")}:</strong> ${mdInline(f.source)}</span>
+            ${f.target ? `<span><strong>${tr("Персоны / объект")}:</strong> ${mdInline(f.target)}</span>` : ""}
+          </div>
+        </div>`;
+      })}
     </div>` : "";
 
   const conf = (typeof TREE_PERSONS !== "undefined" && TREE_PERSONS[s.id]) ? getConf(s.id) : (typeof s.confidence === "number" ? s.confidence : 75);
   const confReason = ((typeof TREE_PERSONS !== "undefined" && TREE_PERSONS[s.id]) ? getReason(s.id) : "") || s.confidenceReason || "";
+  const histHtmlBlock = historyCard(pid);
+  const vidHtmlBlock = videoCard(pid);
 
-  el.innerHTML = `
-    <div class="card" style="margin-bottom:16px">
+  const navChips = [
+    `<button type="button" onclick="document.getElementById('sec-docs')?.scrollIntoView({behavior:'smooth'})">${tr("Документы")} (${totalDocsCount})</button>`,
+    photoArts.length ? `<button type="button" onclick="document.getElementById('sec-photos')?.scrollIntoView({behavior:'smooth'})">${tr("Фото")} (${photoArts.length})</button>` : "",
+    inv ? `<button type="button" onclick="document.getElementById('sec-dossier')?.scrollIntoView({behavior:'smooth'})" style="border-color:var(--accent);color:var(--accent)">${tr("Досье")}</button>` : "",
+    (histHtmlBlock || vidHtmlBlock) ? `<button type="button" onclick="document.getElementById('sec-history')?.scrollIntoView({behavior:'smooth'})">${tr("Очерки / видео")}</button>` : "",
+    (oqList.length || rqList.length) ? `<button type="button" onclick="document.getElementById('sec-questions')?.scrollIntoView({behavior:'smooth'})">${tr("Вопросы и запросы")} (${oqList.length + rqList.length})</button>` : "",
+    familyHtml ? `<button type="button" onclick="document.getElementById('sec-family')?.scrollIntoView({behavior:'smooth'})">${tr("Семья")}</button>` : "",
+    `<button type="button" onclick="document.getElementById('sec-geo')?.scrollIntoView({behavior:'smooth'})">${tr("Маршруты")}</button>`
+  ].filter(Boolean).join("");
+
+  el.innerHTML = `<div class="person-page">
+    <div class="card" style="margin-bottom:18px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
         <div>
           <h3 style="border:none;margin:0;padding:0;font-size:1.15rem">
             <span class="map-dot" style="background:${brCol}"></span>
             ${escHtml(s.name)} <span class="code">${s.id}</span>
           </h3>
+          ${(tp && tp.altNames && tp.altNames.length) ? `<div style="margin-top:3px;font-size:0.8rem;color:var(--muted)">${tr("Also:")} ${escHtml(tp.altNames.join("; "))}</div>` : ""}
           <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:0.83rem;color:var(--muted)">
             <span class="badge b-archival">${escHtml(brLbl)}</span>
+            ${hasInv ? `<span class="badge b-applied">${tr("Архивное досье")}</span>` : ""}
             ${tp ? `<span>${tr("Пол")}: ${escHtml(trGender(tp.gender))}</span>` : ""}
             <span>${tr("Годы жизни")}: <strong>${escHtml(trDate(s.dates) || "—")}</strong></span>
             <span>${tr("Суммарный маршрут")}: <strong style="color:var(--accent)">${s.totalKm} ${tr("км")}</strong></span>
@@ -3649,10 +4004,11 @@ function renderStory(pid) {
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button onclick="jumpToTreePerson('${s.id}')">${tr("View in Tree")}</button>
-          ${hasInv ? `<button onclick="openInvestigationTab('${s.id}')" style="border-color:var(--accent);color:var(--accent)">${tr("Open Investigation")}</button>` : ""}
           ${s.anchor?.id ? `<button onclick="focusPlaceFromStory('${s.anchor.id}')" style="border-color:var(--green);color:var(--green)">${tr("View on OSM Map")}</button>` : ""}
         </div>
       </div>
+
+      <div class="res-links" style="margin-top:10px">${navChips}</div>
 
       <div class="story-grid">
         <div class="story-stat">
@@ -3670,22 +4026,25 @@ function renderStory(pid) {
       </div>
     </div>
 
-    ${historyCard(pid)}
-    ${videoCard(pid)}
-    ${familyHtml}
+    ${docsHtml}
+    ${mediaHtml}
+    ${dossierHtml}
+    ${(histHtmlBlock || vidHtmlBlock) ? `<div id="sec-history">${histHtmlBlock}${vidHtmlBlock}</div>` : ""}
+    ${questionsHtml}
+    ${familyHtml ? `<div id="sec-family">${familyHtml}</div>` : ""}
 
-    <div class="card" style="margin-bottom:16px">
+    <div class="card" id="sec-geo" style="margin-bottom:16px">
       <h3>${tr("География, миграции и расстояния (сумма прямых плеч: ~{km} км)", { km: s.totalKm })}</h3>
       ${geoLegsHtml}
       ${childLegsHtml}
       ${parishesHtml}
     </div>
 
-    ${bgHtml}
-    ${mediaHtml}
-    ${linksHtml}
-    ${findingsHtml}
-  `;
+    <div id="sec-bio">
+      ${bgHtml}
+      ${findingsHtml}
+    </div>
+  </div>`;
   linkPeople(el);
   linkHistory(el, [pid]);
 }
@@ -3758,13 +4117,21 @@ function renderPhotoGallery() {
               : `${enh ? `<span class="badge b-applied">${tr("Цветная / улучш.")}</span>` : `<span class="badge b-archival">${tr("Архивный ч/б")}</span>`}<span class="badge b-rose">${tr("Деталей: {n}", { n: detCount })}</span>`}
           </div>
         </div>
-        <div style="font-weight:700;font-size:0.93rem;line-height:1.3">${escHtml(a.title)}</div>
-        <div style="font-size:0.78rem;color:var(--muted)">
+        <div style="font-weight:700;font-size:0.93rem;line-height:1.32;overflow-wrap:anywhere">${escHtml(a.title)}</div>
+        <div style="font-size:0.78rem;color:var(--muted);display:flex;flex-direction:column;gap:4px">
           <div><strong>${tr("Дата")}:</strong> ${escHtml(a.date || "—")}</div>
           <div><strong>${tr("Место")}:</strong> ${escHtml(a.place_title || a.location || "—")}</div>
-          ${a.archive_ref ? `<div><strong>${tr("Архивный шифр")}:</strong> ${escHtml(a.archive_ref)}</div>` : ""}
+          ${a.archive_ref ? `<div class="p-doc-cipher">${escHtml(a.archive_ref)}</div>` : ""}
           <div><strong>${tr(isDoc ? "Персоны в документе" : "В кадре")}:</strong> ${escHtml(pplStr || "—")}</div>
         </div>
+        ${pgCount > 1 ? `<div class="doc-thumb-strip" title="${tr("Нажмите на миниатюру, чтобы открыть нужный скан")}">
+          ${(a.pages || []).slice(0, 6).map((pg, pi) => `
+            <div class="doc-mini-thumb" onclick="openPhotoModal('${a.id}', 'orig', ${pi})" title="${escHtml(pg.label || tr("Скан {n}", { n: pi + 1 }))}">
+              <img src="${escHtml(pg.file)}" alt="${escHtml(pg.label || "")}" loading="lazy">
+              <span class="doc-mini-num">${pi + 1}</span>
+            </div>`).join("")}
+          ${pgCount > 6 ? `<button type="button" class="doc-mini-thumb" onclick="openPhotoModal('${a.id}', 'orig', 6)" style="color:var(--accent);font-weight:700;font-size:0.75rem">+${pgCount - 6}</button>` : ""}
+        </div>` : ""}
         <div style="margin-top:auto;padding-top:6px;display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" onclick="openPhotoModal('${a.id}', '${enh ? "enh" : "orig"}')" style="flex:1;border-color:var(--accent);color:var(--accent)">${tr(isDoc ? "Открыть расшифровку" : "Открыть историю фото")} 🔍</button>
           ${a.source_url ? `<a class="res-link" href="${a.source_url}" target="_blank" rel="noopener noreferrer" style="padding:6px 8px;font-size:0.76rem" title="${tr("Оригинал в архиве")}">Архив ↗</a>` : ""}
@@ -3847,7 +4214,7 @@ function jumpFromPhotoModal(action, targetId) {
   closePhotoModal();
   if (action === "story") openStoryTab(targetId);
   else if (action === "tree") jumpToTreePerson(targetId);
-  else if (action === "inv") openInvestigationTab(targetId);
+  else if (action === "inv") openStoryTab(targetId, "sec-dossier");
   else if (action === "map") focusPlaceFromStory(targetId);
 }
 
@@ -3883,10 +4250,21 @@ function renderPhotoModal() {
     imgHtml = `<a href="${activeSrc}" target="_blank" rel="noopener noreferrer" title="${tr("Открыть оригинал файла в полном размере")}"><img class="photo-modal-img" src="${activeSrc}" alt="${escHtml(a.title)}"></a>`;
   }
 
+  const shortScanPill = (pg, i) => {
+    const raw = String(pg.label || "");
+    const mFrame = raw.match(/(кадр\s+\d+|с\.\s*\d+|д\.\s*\d+|Экз\.\s*\d+|Лист\s*\d+|ВПП[^,]*|Список[^,]*)/i);
+    const shortTxt = mFrame ? mFrame[1] : raw.replace(/\s*\(.*$/, "").slice(0, 18);
+    return `${i + 1}${shortTxt ? ` · ${shortTxt}` : ""}`;
+  };
+  const prevPg = pages.length > 1 ? (currentPhotoModalPageIdx - 1 + pages.length) % pages.length : 0;
+  const nextPg = pages.length > 1 ? (currentPhotoModalPageIdx + 1) % pages.length : 0;
   const pageSwitcher = (pages.length > 1)
-    ? `<div class="btn-group" style="margin-bottom:8px;flex-wrap:wrap">
-        ${pages.map((pg, i) => `<button type="button" class="${currentPhotoModalPageIdx === i ? "active" : ""}" onclick="setPhotoModalPage(${i})">${tr("Скан {n}", { n: i + 1 })}${pg.label ? `: ${escHtml(pg.label)}` : ""}</button>`).join("")}
-      </div>`
+    ? `<div class="modal-page-nav">
+        <button type="button" class="modal-page-pill" onclick="setPhotoModalPage(${prevPg})" title="${tr("Предыдущий скан")}">‹</button>
+        ${pages.map((pg, i) => `<button type="button" class="modal-page-pill ${currentPhotoModalPageIdx === i ? "active" : ""}" onclick="setPhotoModalPage(${i})" title="${escHtml(pg.label || tr("Скан {n}", { n: i + 1 }))}">${escHtml(shortScanPill(pg, i))}</button>`).join("")}
+        <button type="button" class="modal-page-pill" onclick="setPhotoModalPage(${nextPg})" title="${tr("Следующий скан")}">›</button>
+      </div>
+      <div class="modal-active-caption"><strong>${tr("Скан {n} из {total}", { n: currentPhotoModalPageIdx + 1, total: pages.length })}:</strong> ${escHtml(activePage?.label || "")}</div>`
     : "";
 
   const peopleHtml = (a.people || []).map(pp => {
@@ -3895,11 +4273,11 @@ function renderPhotoModal() {
     return `
       <div class="detail-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div>
-          <strong>№${escHtml(pp.pos || "?")}</strong> · <strong>${escHtml(pp.name)}</strong> ${hasPid ? `<span class="code">${pp.id}</span>` : ""}
+          <strong>${/^\d+$/.test(String(pp.pos || "").trim()) ? `№${escHtml(pp.pos)}` : escHtml(pp.pos || "?")}</strong> · <strong>${escHtml(pp.name)}</strong> ${hasPid ? `<span class="code">${pp.id}</span>` : ""}
           ${pp.note ? `<div style="color:var(--muted);font-size:0.78rem;margin-top:2px">${mdInline(pp.note)}</div>` : ""}
         </div>
         ${hasPid ? `<div style="display:flex;gap:5px;flex-wrap:wrap">
-          <button type="button" onclick="jumpFromPhotoModal('story','${pp.id}')" style="font-size:0.72rem;padding:3px 7px;border-color:var(--green);color:var(--green)">${tr("История")}</button>
+          <button type="button" onclick="jumpFromPhotoModal('story','${pp.id}')" style="font-size:0.72rem;padding:3px 7px;border-color:var(--green);color:var(--green)">${tr("Страница")}</button>
           <button type="button" onclick="jumpFromPhotoModal('tree','${pp.id}')" style="font-size:0.72rem;padding:3px 7px">${tr("Дерево")}</button>
           ${hasInv ? `<button type="button" onclick="jumpFromPhotoModal('inv','${pp.id}')" style="font-size:0.72rem;padding:3px 7px;border-color:var(--accent);color:var(--accent)">${tr("Досье")}</button>` : ""}
         </div>` : ""}
@@ -3926,9 +4304,7 @@ function renderPhotoModal() {
     : (a.visual_notes || []).map(vn => `<div class="detail-card">${mdInline(vn)}</div>`).join("");
 
   const relatedLinksHtml = (a.related_urls && a.related_urls.length)
-    ? `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
-         ${a.related_urls.map(u => `<a class="res-link" href="${u.url}" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;padding:3px 8px">${escHtml(u.label || u.url)} ↗</a>`).join("")}
-       </div>`
+    ? `<div style="margin-top:8px">${renderCompactDocLinks(a.related_urls, 4)}</div>`
     : "";
 
   const sigHtml = (a.historical_significance && a.historical_significance.length)
@@ -3971,8 +4347,10 @@ function renderPhotoModal() {
         ${imgHtml}
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;font-size:0.78rem">
           <a class="res-link" href="${activeFileHref}" target="_blank" rel="noopener noreferrer">${tr("Открыть оригинал JPG")} ↗</a>
+          ${activePage && activePage.source_url ? `<a class="res-link" href="${activePage.source_url}" target="_blank" rel="noopener noreferrer" style="border-color:var(--accent);color:var(--accent)">${tr("Открыть этот кадр в архиве")} ↗</a>` : ""}
           ${enh ? `<a class="res-link" href="${enh}" target="_blank" rel="noopener noreferrer">${tr("Открыть улучшенную JPG")} ↗</a>` : ""}
         </div>
+        ${activePage && activePage.why ? `<div class="detail-card" style="margin-top:8px;border-color:rgba(34,197,94,0.4)"><div class="insp-label" style="color:var(--green);margin-bottom:3px">${tr("Почему этот скан релевантен")}</div><div style="font-size:0.83rem;line-height:1.45">${mdInline(activePage.why)}</div></div>` : ""}
 
         <div style="margin-top:14px">
           <div class="insp-label" style="margin-bottom:6px">${tr(isDoc ? "Персоны в документе" : "Кто изображён на фотографии")} (${(a.people || []).length})</div>
@@ -4851,7 +5229,7 @@ function renderHistory() {
     <p><strong>${a.summary}</strong></p>
     <div class="insp-label">${tr("Who this is about")}</div>
     <ul class="hist-list">${a.persons.map(p => `<li>
-      <a href="#" onclick="${INVESTIGATIONS[p.id] ? "openInvestigationTab" : "openStoryTab"}('${p.id}');window.scrollTo({top:0});return false;">${escHtml(TREE_PERSONS[p.id]?.name || p.id)}</a>
+      <a href="#" onclick="openStoryTab('${p.id}');window.scrollTo({top:0});return false;">${escHtml(TREE_PERSONS[p.id]?.name || p.id)}</a>
       <span class="code">${p.id}</span> — ${p.why}</li>`).join("")}</ul>
     ${a.sections.map(sec => `<h3>${sec.heading}</h3>${renderSectionBlocks(sec.blocks)}`).join("")}
     ${videosBoxHtml}
@@ -4950,8 +5328,7 @@ function renderVideos() {
     }).filter(Boolean).join(" · ");
     const personBtns = (v.persons || []).map(pid => {
       const name = TREE_PERSONS[pid]?.name || pid;
-      const openFn = INVESTIGATIONS[pid] ? "openInvestigationTab" : "openStoryTab";
-      return `<span class="story-chip" onclick="${openFn}('${pid}')" style="font-size:0.74rem;padding:2px 7px"><span class="code">${pid}</span> ${escHtml(name)}</span>`;
+      return `<span class="story-chip" onclick="openStoryTab('${pid}')" style="font-size:0.74rem;padding:2px 7px"><span class="code">${pid}</span> ${escHtml(name)}</span>`;
     }).join("");
     return `<article class="video-card ${v.tier === "exact" ? "exact" : "epoch"}${focused}" id="video-card-${v.id}">
       <div class="video-meta-row">
@@ -5208,7 +5585,7 @@ function applyLabels() {
     if (auditData) auditBtn.textContent = tr("Audit Items ({n})", { n: auditData.count });
   }
   updateStatCardTitles();
-  document.getElementById("tab-btn-stories").textContent = tr("Stories & Geo Journeys ({n})", { n: Object.keys(TREE_STORIES).length });
+  document.getElementById("tab-btn-stories").textContent = tr("Person Pages ({n})", { n: Object.keys(TREE_STORIES).length });
   document.getElementById("tab-btn-history").textContent = tr("Historical Context ({n})", { n: HISTORY.length });
   document.getElementById("tab-btn-videos").textContent = tr("Videos & Newsreels ({n})", { n: VIDEOS.length });
   document.getElementById("tab-btn-places").textContent = tr("Исторические места ({n})", { n: PLACES.length });
@@ -5360,13 +5737,8 @@ const ROUTES = {
     ],
     show: () => renderPersonsDirectory()
   },
-  investigations: {
-    fields: [],
-    id: { get: () => byId("inv-select").value, has: id => !!INVESTIGATIONS[id] },
-    show: id => { if (id) byId("inv-select").value = id; renderInvestigation(); }
-  },
   stories: {
-    fields: [ctl("q", "story-search"), ctl("branch", "story-branch"), ctl("km", "story-only-km")],
+    fields: [ctl("q", "story-search"), ctl("branch", "story-branch"), ctl("docs", "story-only-docs"), ctl("inv", "story-only-inv"), ctl("km", "story-only-km")],
     id: { get: () => byId("story-select").value, has: id => !!TREE_STORIES[id] },
     show: id => populateStorySelect(id)
   },
@@ -5484,7 +5856,9 @@ function syncRoute(viewBefore, typing) {
 }
 
 function applyRoute(hash, view) {
-  const [tab, query = ""] = hash.replace(/^#/, "").split(/\?(.*)/s);
+  const rawParts = hash.replace(/^#/, "").split(/\?(.*)/s);
+  const tab = rawParts[0] === "investigations" ? "stories" : rawParts[0];
+  const query = rawParts[1] || "";
   const r = Object.prototype.hasOwnProperty.call(ROUTES, tab) && ROUTES[tab];
   if (!r) return false;
   const params = new URLSearchParams(query);
