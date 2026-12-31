@@ -742,8 +742,8 @@ a.person-link { text-underline-offset: 2px; }
       <option value="en">English</option>
     </select>
     <div class="stats">
-      <div class="stat"><div class="val" id="stat-persons">130</div><div class="lbl">Persons</div></div>
-      <div class="stat"><div class="val" id="stat-families">50</div><div class="lbl">Families</div></div>
+      <div class="stat"><div class="val" id="stat-persons">140</div><div class="lbl">Persons</div></div>
+      <div class="stat"><div class="val" id="stat-families">54</div><div class="lbl">Families</div></div>
       <div class="stat"><div class="val" id="stat-flagged">0</div><div class="lbl">Low Conf (&lt;60%)</div></div>
     </div>
   </header>
@@ -768,7 +768,8 @@ a.person-link { text-underline-offset: 2px; }
   <section id="tab-tree" class="tab-panel active">
     <div class="controls">
       <select id="root-select" title="Select root person">
-        <option value="I0147">I0147 — Блощицын (Блощица) Иван (~1742, через I0150 → I0215 Григорий Матвеевич)</option>
+        <option value="I0272">I0272 — Блощицын (Блощица) Фёдор (~1715, самый ранний предок рода; ревизия 1816 г.)</option>
+        <option value="I0147">I0147 — Блощицын (Блощица) Иван Фёдорович (~1742–1812, через I0150 → I0215 Григорий Матвеевич)</option>
         <option value="I0215">I0215 — Блощицын Григорий Матвеевич (~1851, активный отец F0010)</option>
         <option value="I0023">I0023 — Блощицын Григорий Яковлевич (боковая локтевская ветвь F0083)</option>
         <option value="I0241">I0241 — Гречушников Данила Павлович (польский посельщик, ум. ок. 1764–1766)</option>
@@ -1240,16 +1241,16 @@ a.person-link { text-underline-offset: 2px; }
   </div>
 </div>
 
-<script src="tree_data.js?v=0f68fb8f"></script>
-<script src="investigations_data.js?v=2c3ee8f1"></script>
-<script src="stories_data.js?v=dc9dcbf6"></script>
-<script src="families_migration_data.js?v=6499d5b5"></script>
-<script src="history_data.js?v=e791651b"></script>
+<script src="tree_data.js?v=41e3d112"></script>
+<script src="investigations_data.js?v=1a5ce7b3"></script>
+<script src="stories_data.js?v=903ce067"></script>
+<script src="families_migration_data.js?v=369c486a"></script>
+<script src="history_data.js?v=25d30a84"></script>
 <script src="videos_data.js?v=3892a2d3"></script>
 <script src="places_data.js?v=33e5f7da"></script>
-<script src="findings_data.js?v=34e2edbf"></script>
-<script src="source_links.js?v=7f89b8f1"></script>
-<script src="i18n.js?v=3942180c"></script>
+<script src="findings_data.js?v=dad444ed"></script>
+<script src="source_links.js?v=9d3aea95"></script>
+<script src="i18n.js?v=6bc4db9e"></script>
 <script>
 collectStaticLabels(); // before anything is rendered into the page
 
@@ -1872,14 +1873,19 @@ function renderSourceCell(f) {
   const seen = new Set();
   const chips = [];
   const addChip = (label, url, local) => {
-    if (seen.has(url)) return;
+    if (!url || seen.has(url)) return;
     seen.add(url);
     const cls = local ? "res-link local" : "res-link";
     const attrs = local ? "" : ' target="_blank" rel="noopener noreferrer"';
-    chips.push(`<a class="${cls}" href="${url}"${attrs}>${tr(label).replace(/^Досье(?= I\d)/, tr("Досье"))} ↗</a>`);
+    const text = String(tr(label || url) ?? url).replace(/^Досье(?= I\d)/, tr("Досье"));
+    chips.push(`<a class="${cls}" href="${url}"${attrs}>${text} ↗</a>`);
   };
   if (Array.isArray(f.links)) {
-    f.links.forEach(l => addChip(l.label, l.url, !/^https?:\/\//i.test(l.url)));
+    f.links.forEach(l => {
+      const label = l.label ?? l.t ?? "";
+      const url = l.url ?? l.u ?? "";
+      addChip(label, url, !/^https?:\/\//i.test(url));
+    });
   }
   const combined = `${f.source} ${f.title} ${f.action}`;
   KNOWN_RESOURCE_LINKS.forEach(r => {
