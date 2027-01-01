@@ -911,6 +911,13 @@ a.person-link { text-underline-offset: 2px; }
     .mig-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.81rem; cursor: pointer; }
     .mig-chip:hover { border-color: var(--accent); }
     .mig-chip.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); font-weight: 700; }
+    /* Long popups scroll instead of overflowing the map (see popupOpts): soften Leaflet's
+       default divider on .leaflet-popup-scrolled and keep the scrollbar visible but quiet. */
+    .leaflet-popup-scrolled { border-top: 1px solid rgba(15,23,42,0.10); border-bottom: 1px solid rgba(15,23,42,0.10); scrollbar-width: thin; overscroll-behavior: contain; padding-right: 4px; }
+    .leaflet-popup-scrolled::-webkit-scrollbar { width: 8px; }
+    .leaflet-popup-scrolled::-webkit-scrollbar-thumb { background: rgba(15,23,42,0.28); border-radius: 4px; }
+    .leaflet-popup-scrolled::-webkit-scrollbar-thumb:hover { background: rgba(15,23,42,0.45); }
+    .leaflet-popup-content { margin: 12px 14px; }
     .mig-step-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; color: #0b1220; font-weight: 800; font-size: 0.76rem; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.45); }
     @media (max-width: 880px) { .photo-modal-grid { grid-template-columns: 1fr; } }
     #places-map { width: 100%; height: 560px; border-radius: 12px; border: 1px solid var(--border); background: #0b1220; margin-bottom: 14px; z-index: 1; }
@@ -1430,15 +1437,15 @@ a.person-link { text-underline-offset: 2px; }
 </div>
 
 <script src="tree_data.js?v=2dfdc96c"></script>
-<script src="investigations_data.js?v=f6dfb186"></script>
-<script src="stories_data.js?v=a6b9f881"></script>
-<script src="families_migration_data.js?v=548f8677"></script>
-<script src="history_data.js?v=eb94a35e"></script>
+<script src="investigations_data.js?v=8833ab08"></script>
+<script src="stories_data.js?v=68f770de"></script>
+<script src="families_migration_data.js?v=ec5afcc8"></script>
+<script src="history_data.js?v=3620c8e6"></script>
 <script src="videos_data.js?v=2f6d4e3e"></script>
-<script src="places_data.js?v=a1c853e1"></script>
-<script src="findings_data.js?v=c7ecc24c"></script>
+<script src="places_data.js?v=c0436651"></script>
+<script src="findings_data.js?v=f9d38083"></script>
 <script src="source_links.js?v=cada54c1"></script>
-<script src="i18n.js?v=90e208aa"></script>
+<script src="i18n.js?v=7c5f5a6e"></script>
 <script>
 collectStaticLabels(); // before anything is rendered into the page
 
@@ -2869,6 +2876,46 @@ const BRANCH_COLORS = {
   shamchinsky: "#f43f5e",
   historical: "#eab308"
 };
+// Map popups hold long evidence texts (a revision-tale citation runs to several lines), and
+// without maxHeight Leaflet lets the balloon grow past the map and the text is simply cut off:
+// the page behind it scrolls instead of the popup. maxHeight makes Leaflet scroll the content.
+// The cap has to come from the MAP BOX, not the window: under @media (max-width: 720px) the
+// maps shrink to 340px while the window stays tall, and a window-sized popup is then clipped
+// by the map's own overflow with its scrollbar cut off below the edge.
+function popupMaxHeight(map) {
+  const box = map && map.getContainer ? map.getContainer().clientHeight : 0;
+  // leave room for the tip, the close button and autoPan padding
+  const fit = box ? box - 96 : Math.round(window.innerHeight * 0.45);
+  return Math.max(150, Math.min(420, fit));
+}
+
+function popupOpts(extra) {
+  return Object.assign({
+    maxHeight: Math.max(150, Math.min(420, Math.round(window.innerHeight * 0.45))),
+    maxWidth: 360,
+    autoPanPadding: [18, 18]
+  }, extra || {});
+}
+
+// Re-fit every popup to its map as it opens, and again when the viewport changes size:
+// bindPopup runs long before we know how tall the map box will be on this screen.
+function fitPopupsToMap(map) {
+  map.on("popupopen", e => {
+    const max = popupMaxHeight(map);
+    if (e.popup.options.maxHeight !== max) {
+      e.popup.options.maxHeight = max;
+      e.popup.update();
+    }
+  });
+  window.addEventListener("resize", () => {
+    const p = map.getPopup && map.getPopup();
+    if (p && p.isOpen()) {
+      p.options.maxHeight = popupMaxHeight(map);
+      p.update();
+    }
+  });
+}
+
 let osmMap = null;
 let osmLayerGroup = null;
 let osmPathGroup = null;
@@ -2910,6 +2957,7 @@ function initOrRefreshMap() {
   }
   if (!osmMap) {
     osmMap = L.map("osm-map", { center: [49.0, 68.0], zoom: 4 });
+    fitPopupsToMap(osmMap);
     attachBaseMapLayers(osmMap);
     osmPathGroup = L.layerGroup().addTo(osmMap);
     osmLayerGroup = L.layerGroup().addTo(osmMap);
@@ -3007,7 +3055,7 @@ function renderMapData() {
         ${evListHtml}
         <div style="margin-top:6px"><a href="${pl.osmUrl}" target="_blank" rel="noopener noreferrer">${tr("Открыть в OpenStreetMap")} ↗</a></div>
       </div>
-    `);
+    `, popupOpts());
     marker.addTo(osmLayerGroup);
     osmMarkersById[pl.id] = marker;
   });
@@ -3788,7 +3836,7 @@ function renderStory(pid) {
         <tbody>
           ${s.geoLegs.map(leg => `<tr>
             <td style="white-space:nowrap;font-weight:600;color:var(--muted)">${escHtml(trDate(leg.date) || "—")}</td>
-            <td style="white-space:nowrap;font-weight:600">${escHtml(tr(leg.kind))}${leg.isPotential ? ' <span class="badge b-archival" style="font-size:0.68rem">${tr("потенц.")}</span>' : ""}</td>
+            <td style="white-space:nowrap;font-weight:600">${escHtml(tr(leg.kind))}${leg.isPotential ? ` <span class="badge b-archival" style="font-size:0.68rem">${tr("потенц.")}</span>` : ""}</td>
             <td>${escHtml(leg.from)}</td>
             <td>${escHtml(leg.to)}</td>
             <td style="text-align:right;font-weight:700;color:var(--accent);white-space:nowrap">${leg.km} ${tr("км")}</td>
@@ -4473,6 +4521,7 @@ function initOrRefreshMigMap() {
   }
   if (!migMap) {
     migMap = L.map("mig-map", { center: [50.0, 62.0], zoom: 4 });
+    fitPopupsToMap(migMap);
     attachBaseMapLayers(migMap);
     migLayerGroup = L.layerGroup().addTo(migMap);
     renderMigMapData();
@@ -4534,7 +4583,7 @@ function renderMigMapData() {
           <div style="margin-top:5px;color:#334155"><strong>${tr("Источник")}:</strong> ${mdInline(wp.evidence)}</div>
           <div style="margin-top:6px"><a href="${wp.osmUrl}" target="_blank" rel="noopener noreferrer">${tr("Открыть в OpenStreetMap")} ↗</a></div>
         </div>
-      `);
+      `, popupOpts());
       marker.addTo(migLayerGroup);
       migMarkersByKey[`${fam.id}:${wp.step}`] = marker;
     }
@@ -4625,6 +4674,7 @@ function renderMigrationDetail() {
       <div class="detail-card"><strong>${tr("Исходные регионы по истории и архивам")}:</strong> ${mdInline(fam.surnameOrigin.earliest_hearth)}</div>
       <div class="detail-card" style="margin-bottom:0"><strong>${tr("Первое документальное звено в проекте")}:</strong> ${mdInline(fam.surnameOrigin.first_documented)}</div>
     </div>
+
 
     <div class="card" style="margin-bottom:16px">
       <h3>${tr("Пошаговый маршрут миграции (этапов: {n})", { n: wps.length })}</h3>
@@ -5508,7 +5558,7 @@ function renderPlaces() {
   placeMarkers = {};
   shown.forEach(pl => {
     placeMarkers[pl.id] = L.circleMarker([pl.lat, pl.lon], { radius: 7, color: "#ffffff", weight: 1.5, fillColor: placeColor(pl), fillOpacity: 0.85, dashArray: pl.approx ? "3 3" : null })
-      .bindTooltip(pl.name).bindPopup(() => placePopup(pl)).addTo(placesGroup);
+      .bindTooltip(pl.name).bindPopup(() => placePopup(pl), popupOpts()).addTo(placesGroup);
   });
 }
 
@@ -5517,6 +5567,7 @@ function initOrRefreshPlacesMap() {
   document.getElementById("places-back").textContent = "← " + tr("Back to reading");
   if (typeof L !== "undefined" && !placesMap) {
     placesMap = L.map("places-map", { center: [52.0, 60.0], zoom: 3 });
+    fitPopupsToMap(placesMap);
     attachBaseMapLayers(placesMap);
     placesGroup = L.layerGroup().addTo(placesMap);
   }
