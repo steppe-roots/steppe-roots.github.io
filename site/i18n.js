@@ -6,6 +6,25 @@
 // (notes, findings, dossiers) are data and are not translated.
 const I18N = {
   ru: {
+    // Ask AI (ask_ai.js)
+    "Tick what to include. Check the text before sending: it goes to the service you choose. A service marked ⧉ cannot take this much in a link: the prompt is copied, paste it into the chat.": "Отметьте, что включить. Проверьте текст перед отправкой: он уйдёт в выбранный сервис. Сервис со значком ⧉ не примет столько по ссылке: промпт будет скопирован, вставьте его в чат.",
+    "{n} chars": "{n} зн.",
+    "Included {n} of {total} parts; link length {len}, ChatGPT takes up to {max}.": "Включено частей: {n} из {total}; длина ссылки {len}, ChatGPT принимает до {max}.",
+    "Fit into a link": "Уместить в ссылку",
+    "Select all": "Выбрать всё",
+    "Clear": "Снять всё",
+    "source addresses": "адреса источников",
+    "Ask AI": "Спросить ИИ",
+    "Tell me more about this: the historical background, what else could be found out, which archives and records to check, and what to ask relatives.": "Расскажи подробнее: исторический контекст, что ещё можно узнать, в каких архивах и документах искать и что спросить у родных.",
+    "I am researching my family history. Below is the text of a page from my research: “{title}”.": "Я изучаю историю своей семьи. Ниже текст страницы из моего исследования: «{title}».",
+    "Keep documented facts apart from family memory and assumptions. Do not invent sources, archive references or links. Answer in English.": "Отделяй документальные факты от семейной памяти и предположений. Не выдумывай источники, архивные шифры и ссылки. Отвечай по-русски.",
+    "Your question (optional)": "Ваш вопрос (необязательно)",
+    "Prompt": "Промпт",
+    "Copy prompt": "Скопировать промпт",
+    "Close": "Закрыть",
+    "Prompt copied.": "Промпт скопирован.",
+    "Prompt copied. Paste it into the chat.": "Промпт скопирован. Вставьте его в чат.",
+    "Could not copy: select the text and copy it by hand.": "Не удалось скопировать: выделите текст и скопируйте вручную.",
     // header, tabs
     "Family Tree Research Hub": "Исследование семейного древа",
     "Family tree with confidence estimates, dossiers, stories and findings": "Древо с оценкой достоверности, досье, истории и находки",
