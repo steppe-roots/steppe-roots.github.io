@@ -947,8 +947,8 @@ a.person-link { text-underline-offset: 2px; }
       <option value="en">English</option>
     </select>
     <div class="stats">
-      <div class="stat"><div class="val" id="stat-persons">141</div><div class="lbl">Persons</div></div>
-      <div class="stat"><div class="val" id="stat-families">54</div><div class="lbl">Families</div></div>
+      <div class="stat"><div class="val" id="stat-persons">150</div><div class="lbl">Persons</div></div>
+      <div class="stat"><div class="val" id="stat-families">55</div><div class="lbl">Families</div></div>
       <div class="stat"><div class="val" id="stat-flagged">0</div><div class="lbl">Low Conf (&lt;60%)</div></div>
     </div>
   </header>
@@ -1453,17 +1453,17 @@ a.person-link { text-underline-offset: 2px; }
   </div>
 </div>
 
-<script src="tree_data.js?v=2dfdc96c"></script>
-<script src="investigations_data.js?v=1d4aee85"></script>
-<script src="stories_data.js?v=ff520faf"></script>
-<script src="families_migration_data.js?v=ec5afcc8"></script>
+<script src="tree_data.js?v=3ec3b991"></script>
+<script src="investigations_data.js?v=8ff25e71"></script>
+<script src="stories_data.js?v=8942a40c"></script>
+<script src="families_migration_data.js?v=031ae79d"></script>
 <script src="history_data.js?v=1fac2db0"></script>
-<script src="surnames_data.js?v=054f1943"></script>
+<script src="surnames_data.js?v=5375ce69"></script>
 <script src="videos_data.js?v=2f6d4e3e"></script>
-<script src="places_data.js?v=b1a972a4"></script>
-<script src="findings_data.js?v=a0af1cc0"></script>
+<script src="places_data.js?v=e38b9a0f"></script>
+<script src="findings_data.js?v=9419351e"></script>
 <script src="source_links.js?v=8e0f2cf7"></script>
-<script src="i18n.js?v=a1bd69ac"></script>
+<script src="i18n.js?v=97ceff21"></script>
 <script src="ask_ai.js?v=b4cbc634"></script>
 <script>
 collectStaticLabels(); // before anything is rendered into the page
@@ -2097,7 +2097,7 @@ function renderSourceCell(f) {
   if (Array.isArray(f.links)) {
     f.links.forEach(l => {
       const label = l.label ?? l.t ?? "";
-      const url = l.url ?? l.u ?? "";
+      const url = l.url ?? l.href ?? l.u ?? "";
       addChip(label, url, !/^https?:\/\//i.test(url));
     });
   }
@@ -3430,12 +3430,14 @@ function collectPersonDocuments(pid) {
       if (!f || f.prob <= 10 || !findingTargetsPerson(f.target, pid)) return;
       const links = [];
       (f.links || []).forEach(l => {
-        if (!l || !/^https?:\/\//i.test(l.url || "")) return;
-        if (/^(Исключ|Отвод|Чуж)/i.test(l.label || "")) return;
-        if (!hasMeaningfulDocUrl(l.url) || isSeen(l.url)) return;
-        const clean = cleanDocUrl(l.url);
+        const u = l ? (l.url ?? l.href ?? l.u ?? "") : "";
+        const lab = (l && (l.label ?? l.t)) || "";
+        if (!u || !/^https?:\/\//i.test(u)) return;
+        if (/^(Исключ|Отвод|Чуж)/i.test(lab)) return;
+        if (!hasMeaningfulDocUrl(u) || isSeen(u)) return;
+        const clean = cleanDocUrl(u);
         markUrl(clean);
-        links.push({ label: l.label || formatArchiveDocLabel(clean), url: clean });
+        links.push({ label: lab || formatArchiveDocLabel(clean), url: clean });
       });
       if (!links.length) return;
       docs.push({
@@ -3556,7 +3558,9 @@ function openDocDetails(pid, i) {
     : "";
   const links = [...d.links];
   (full.links || []).forEach(l => {
-    if (l?.url && !links.some(x => docUrlKey(x.url) === docUrlKey(l.url))) links.push(l);
+    const u = l ? (l.url ?? l.href ?? l.u ?? "") : "";
+    const lab = (l && (l.label ?? l.t)) || "";
+    if (u && !links.some(x => docUrlKey(x.url) === docUrlKey(u))) links.push({ label: lab, url: u });
   });
   body.innerHTML = `
     <div class="md-modal-head">
@@ -5598,7 +5602,8 @@ const PLACE_LAYERS = {
   oldbel: { label: "Старообрядцы", color: "#a855f7" },
   repression: { label: "Репрессии и коллективизация", color: "#f43f5e" },
   war: { label: "Войны и служба", color: "#f59e0b" },
-  life: { label: "Жизнь семьи", color: "#22c55e" }
+  life: { label: "Жизнь семьи", color: "#22c55e" },
+  name: { label: "Однофамильцы и версии", color: "#94a3b8" }
 };
 const placeLayersOn = new Set(Object.keys(PLACE_LAYERS));
 PLACES.forEach(pl => {
@@ -5680,16 +5685,39 @@ function articlesForPlace(pl) {
   return placeArticles[pl.id];
 }
 
+// The words around the place name in an article: why the article is listed under this place.
+function placeQuote(a, pl) {
+  const texts = [];
+  const collect = v => { if (typeof v === "string") texts.push(v); else if (v && typeof v === "object") Object.values(v).forEach(collect); };
+  collect([a.sections, a.summary, a.place]);
+  for (const raw of texts) {
+    const box = document.createElement("template");
+    box.innerHTML = raw.replace(/<sup.*?<\/sup>/g, "");
+    const text = box.content.textContent.replace(/\s+/g, " ").trim();
+    const m = pl.rx.exec(text);
+    if (!m) continue;
+    const from = m.index > 90 ? text.indexOf(" ", m.index - 90) + 1 : 0;
+    const end = m.index + m[0].length + 90;
+    const to = end < text.length ? text.lastIndexOf(" ", end) : text.length;
+    return (from ? "…" : "") + text.slice(from, Math.max(to, m.index + m[0].length)) + (to < text.length ? "…" : "");
+  }
+  return "";
+}
+
 function placePopup(pl) {
   const events = (typeof TREE_PLACES === "undefined" ? [] : TREE_PLACES).filter(t => (pl.tree || []).includes(t.id)).flatMap(t => t.events || []);
   const people = [...new Map(events.map(e => [e.personId, e.personName])).entries()];
+  const what = id => [...new Set(events.filter(e => e.personId === id).map(e => tr(e.eventType) + (e.date ? ` (${trDate(e.date)})` : "")))].join(", ");
+  const see = (pl.see || []).filter(id => TREE_STORIES[id]);
   const articles = articlesForPlace(pl);
   const list = items => `<ul style="margin:4px 0;padding-left:16px;max-height:140px;overflow:auto;font-size:12px">${items.join("")}</ul>`;
   return `<div style="min-width:230px;max-width:330px;color:#0f172a">
     <div style="font-weight:700;font-size:13px">${escHtml(pl.name)}</div>
     <div style="font-size:11px;color:#475569">${pl.layers.map(l => tr(PLACE_LAYERS[l].label)).join(" · ")}${pl.approx ? ` · ${tr("точка приблизительная")}` : ""}</div>
-    ${articles.length ? `<div style="margin-top:6px;font-size:12px;font-weight:600">${tr("Исторический контекст")}</div>${list(articles.map(a => `<li><a href="#" onclick="openHistory('${a.slug}');return false;">${escHtml(a.title)}</a></li>`))}` : ""}
-    ${people.length ? `<div style="margin-top:6px;font-size:12px;font-weight:600">${tr("Персоны")}</div>${list(people.map(([id, name]) => `<li><a href="#" onclick="jumpToTreePerson('${id}');return false;">${escHtml(name)}</a></li>`))}` : ""}
+    ${pl.note ? `<div style="margin-top:6px;font-size:12px">${escHtml(pl.note)}</div>` : ""}
+    ${see.length ? `<div style="margin-top:4px;font-size:12px">${tr("Подробнее")}: ${see.map(id => `<a href="#" onclick="openInvestigationById('${id}');window.scrollTo({top:0});return false;">${escHtml(TREE_STORIES[id].name)}</a>`).join(", ")}</div>` : ""}
+    ${articles.length ? `<div style="margin-top:6px;font-size:12px;font-weight:600">${tr("Исторический контекст")}</div>${list(articles.map(a => `<li><a href="#" onclick="openHistory('${a.slug}');return false;">${escHtml(a.title)}</a><div style="color:#475569;font-size:11px">${escHtml(placeQuote(a, pl))}</div></li>`))}` : ""}
+    ${people.length ? `<div style="margin-top:6px;font-size:12px;font-weight:600">${tr("Персоны")}</div>${list(people.map(([id, name]) => `<li><a href="#" onclick="jumpToTreePerson('${id}');return false;">${escHtml(name)}</a> — ${escHtml(what(id))}</li>`))}` : ""}
     <div style="margin-top:6px"><a href="https://www.openstreetmap.org/?mlat=${pl.lat}&mlon=${pl.lon}#map=10/${pl.lat}/${pl.lon}" target="_blank" rel="noopener noreferrer">${tr("Открыть в OpenStreetMap")} ↗</a></div>
   </div>`;
 }
@@ -5709,7 +5737,7 @@ function renderPlaces() {
   document.getElementById("places-body").innerHTML = [...shown].sort((a, b) => a.name.localeCompare(b.name, "ru")).map(pl => `<tr>
     <td><span class="target-link" onclick="focusPlace('${pl.id}')">${escHtml(pl.name)}</span></td>
     <td>${pl.layers.map(l => `<span class="map-dot" style="background:${PLACE_LAYERS[l].color}"></span> ${tr(PLACE_LAYERS[l].label)}`).join("<br>")}</td>
-    <td>${articlesForPlace(pl).map(a => `<a href="#" class="hist-link" data-slug="${a.slug}">${escHtml(a.title)}</a>`).join("<br>")}</td></tr>`).join("");
+    <td>${articlesForPlace(pl).map(a => `<a href="#" class="hist-link" data-slug="${a.slug}">${escHtml(a.title)}</a>`).join("<br>") || escHtml(pl.note || "")}</td></tr>`).join("");
   if (!placesGroup) return;
   placesGroup.clearLayers();
   placeMarkers = {};
