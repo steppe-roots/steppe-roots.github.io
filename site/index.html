@@ -494,6 +494,12 @@ a.person-link { text-underline-offset: 2px; }
       padding: 16px;
       position: sticky;
       top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      color-scheme: dark;
+    }
+    @media (max-width: 1000px) {
+      .inspector { position: static; max-height: none; }
     }
     .tree-ul { list-style: none; margin: 0; padding-left: 20px; border-left: 1px dashed var(--border); }
     .tree-ul.root-ul { padding-left: 0; border-left: none; }
@@ -604,8 +610,6 @@ a.person-link { text-underline-offset: 2px; }
       margin-top: 4px;
     }
     .insp-docs-list {
-      max-height: 280px;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 7px;
@@ -619,7 +623,7 @@ a.person-link { text-underline-offset: 2px; }
       font-size: 0.8rem;
       line-height: 1.42;
       min-width: 0;
-      overflow: hidden;
+      flex-shrink: 0;
     }
     .insp-doc-card:hover { border-color: rgba(56, 189, 248, 0.45); }
     .insp-doc-head {
@@ -644,6 +648,8 @@ a.person-link { text-underline-offset: 2px; }
       white-space: normal;
       text-align: left;
     }
+    .insp-docs-list .insp-doc-card { cursor: pointer; }
+    .doc-detail p { margin: 0 0 12px; line-height: 1.55; overflow-wrap: anywhere; }
     .insp-doc-btn:hover { background: rgba(56, 189, 248, 0.2); }
     .p-docs-grid {
       display: grid;
@@ -1452,12 +1458,12 @@ a.person-link { text-underline-offset: 2px; }
 <script src="stories_data.js?v=68f770de"></script>
 <script src="families_migration_data.js?v=ec5afcc8"></script>
 <script src="history_data.js?v=899eacc9"></script>
-<script src="surnames_data.js?v=3b2dd7be"></script>
+<script src="surnames_data.js?v=cb9ea005"></script>
 <script src="videos_data.js?v=2f6d4e3e"></script>
 <script src="places_data.js?v=c0436651"></script>
-<script src="findings_data.js?v=f8c4e157"></script>
+<script src="findings_data.js?v=a4aa1792"></script>
 <script src="source_links.js?v=b38394d5"></script>
-<script src="i18n.js?v=2ab7dc80"></script>
+<script src="i18n.js?v=a1bd69ac"></script>
 <script src="ask_ai.js?v=b4cbc634"></script>
 <script>
 collectStaticLabels(); // before anything is rendered into the page
@@ -3414,6 +3420,7 @@ function collectPersonDocuments(pid) {
         transcription: a.transcription || [],
         pagesCount: (a.pages || []).length,
         links,
+        full: { title: `${a.id}: ${a.title}`, text: (slot && slot.note) || a.place_context || "", source: a.archive_ref || "" },
       });
     });
   }
@@ -3440,6 +3447,7 @@ function collectPersonDocuments(pid) {
         desc: clipDocText(f.value || f.action || "", 165),
         meta: clipDocText(f.source || "", 90),
         links,
+        full: { title: f.title, text: f.value, action: f.action, why: f.why, source: f.source, links: f.links },
       });
     });
   }
@@ -3475,6 +3483,7 @@ function collectPersonDocuments(pid) {
           desc,
           meta: "",
           links,
+          full: { title: links.map(l => l.label).join(" · "), text: trimmed },
         });
       });
     });
@@ -3507,13 +3516,14 @@ function renderInspectorDocuments(pid) {
   }
   wrap.style.display = "block";
   if (cntEl) cntEl.textContent = ` (${docs.length})`;
-  listEl.innerHTML = docs.map(d => {
+  listEl.innerHTML = docs.map((d, i) => {
+    const moreBtn = `<button type="button" class="insp-doc-btn" onclick="openDocDetails('${pid}', ${i})">${tr("Подробнее")}</button>`;
     const scanBtn = d.aid
       ? `<button type="button" class="insp-doc-btn" onclick="openPhotoModal('${d.aid}', 'orig')">${tr(d.isDoc ? "Открыть расшифровку" : "Скан и разбор")}${d.pagesCount > 1 ? ` (${d.pagesCount})` : ""} 🔍</button>`
       : "";
     const extLinks = renderCompactDocLinks(d.links, 1);
     return `
-      <div class="insp-doc-card">
+      <div class="insp-doc-card" data-doc="${i}">
         <div class="insp-doc-head">
           <div class="insp-doc-title">${escHtml(d.title)}</div>
         </div>
@@ -3523,10 +3533,53 @@ function renderInspectorDocuments(pid) {
           ${d.meta ? `<div class="p-doc-cipher" style="margin-top:4px">${escHtml(d.meta)}</div>` : ""}
         </div>
         ${d.desc ? `<div class="insp-doc-desc">${escHtml(d.desc)}</div>` : ""}
-        <div class="insp-doc-links">${scanBtn}${extLinks}</div>
+        <div class="insp-doc-links">${moreBtn}${scanBtn}${extLinks}</div>
       </div>`;
   }).join("");
   linkPeople(listEl);
+  // a click anywhere on a card opens it; its own buttons and links keep their job
+  listEl.querySelectorAll("[data-doc]").forEach(card => card.addEventListener("click", e => {
+    if (e.target.closest("a, button, summary, [data-pid], [data-jump-pid], [data-slug], .target-link, .person-link") || String(window.getSelection())) return;
+    openDocDetails(pid, Number(card.dataset.doc));
+  }));
+}
+
+// The whole text of one inspector card: the card itself only shows the beginning.
+function openDocDetails(pid, i) {
+  const d = collectPersonDocuments(pid)[i];
+  const modal = document.getElementById("md-modal");
+  const body = document.getElementById("md-modal-body");
+  if (!d || !modal || !body) return;
+  closeMdViewer();
+  const full = d.full || {};
+  const block = (label, text) => text
+    ? `<div class="insp-label">${tr(label)}</div><p>${mdInline(linkifySources(String(text)))}</p>`
+    : "";
+  const links = [...d.links];
+  (full.links || []).forEach(l => {
+    if (l?.url && !links.some(x => docUrlKey(x.url) === docUrlKey(l.url))) links.push(l);
+  });
+  body.innerHTML = `
+    <div class="md-modal-head">
+      <div style="min-width:0;flex:1 1 320px">
+        <h2 id="md-modal-title" style="margin:0;font-size:1.1rem">${mdInline(full.title || d.title)}</h2>
+        <div style="margin-top:6px;font-size:0.78rem;color:var(--muted)"><span class="badge b-archival">${escHtml(d.badge)}</span> ${d.date ? escHtml(trDate(d.date)) : ""}</div>
+      </div>
+      <button type="button" onclick="closeMdViewer()" style="border-color:var(--red);color:#fca5a5">${tr("Закрыть")} ✕</button>
+    </div>
+    <div class="doc-detail">
+      ${block("Описание", full.text)}
+      ${block("Почему такая вероятность", full.why)}
+      ${block("Следующий шаг", full.action)}
+      ${block("Источник", full.source)}
+      ${d.aid ? `<button type="button" class="insp-doc-btn" onclick="closeMdViewer();openPhotoModal('${d.aid}', 'orig')">${tr(d.isDoc ? "Открыть расшифровку" : "Скан и разбор")} 🔍</button>` : ""}
+      ${links.length ? `<div class="insp-label" style="margin-top:8px">${tr("Ссылки")}</div><div class="res-links">${links.map(l => /^https?:/i.test(l.url)
+        ? `<a class="res-link" href="${escHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escHtml(l.label)} ↗</a>`
+        : `<a class="res-link local" href="${escHtml(l.url)}">${escHtml(l.label)}</a>`).join("")}</div>` : ""}
+    </div>`;
+  linkPeople(body.querySelector(".doc-detail"));
+  modal.classList.add("open");
+  modal.scrollTop = 0;
 }
 
 const BRANCH_LABELS = {
