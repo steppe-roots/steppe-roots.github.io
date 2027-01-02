@@ -1079,7 +1079,7 @@ a.person-link { text-underline-offset: 2px; }
       <div class="persons-subfilters" id="persons-filters-wrap">
         <select id="persons-branch" aria-label="Filter by family line">
           <option value="all">All Lines / Branches</option>
-          <option value="bloshchitsyn">Блощицын / Глинка / Яшин</option>
+          <option value="bloshchitsyn">Блощицын / Глинка / Кривосилов / Яшин</option>
           <option value="grechushnikov">Гречушников</option>
           <option value="bespalov">Беспалов / Денягин</option>
           <option value="sopilkin">Сопилкин / Мешков / Фролов</option>
@@ -1121,7 +1121,7 @@ a.person-link { text-underline-offset: 2px; }
       <div class="persons-subfilters" id="families-filters-wrap" style="display:none">
         <select id="families-branch" aria-label="Filter families by line">
           <option value="all">All Lines / Branches</option>
-          <option value="bloshchitsyn">Блощицын / Глинка / Яшин</option>
+          <option value="bloshchitsyn">Блощицын / Глинка / Кривосилов / Яшин</option>
           <option value="grechushnikov">Гречушников</option>
           <option value="bespalov">Беспалов / Денягин</option>
           <option value="sopilkin">Сопилкин / Мешков / Фролов</option>
@@ -1243,7 +1243,7 @@ a.person-link { text-underline-offset: 2px; }
       <input type="search" id="map-search" placeholder="Search place, person, surname, or ID (e.g. Донское, I0022)...">
       <select id="map-branch">
         <option value="all">All Lines / Branches</option>
-        <option value="bloshchitsyn">Блощицын / Глинка / Яшин</option>
+        <option value="bloshchitsyn">Блощицын / Глинка / Кривосилов / Яшин</option>
         <option value="grechushnikov">Гречушников</option>
         <option value="bespalov">Беспалов / Денягин</option>
         <option value="sopilkin">Сопилкин / Мешков / Фролов</option>
@@ -1298,7 +1298,7 @@ a.person-link { text-underline-offset: 2px; }
       <input type="search" id="story-search" placeholder="Search person, ID, place, archive, or fact (e.g. I0022, Суусамыр, Блощицын)...">
       <select id="story-branch">
         <option value="all">All Lines / Branches</option>
-        <option value="bloshchitsyn">Блощицын / Глинка / Яшин</option>
+        <option value="bloshchitsyn">Блощицын / Глинка / Кривосилов / Яшин</option>
         <option value="grechushnikov">Гречушников</option>
         <option value="bespalov">Беспалов / Денягин</option>
         <option value="sopilkin">Сопилкин / Мешков / Фролов</option>
@@ -1454,15 +1454,15 @@ a.person-link { text-underline-offset: 2px; }
 </div>
 
 <script src="tree_data.js?v=2dfdc96c"></script>
-<script src="investigations_data.js?v=7e418bb8"></script>
-<script src="stories_data.js?v=68f770de"></script>
+<script src="investigations_data.js?v=1d4aee85"></script>
+<script src="stories_data.js?v=ff520faf"></script>
 <script src="families_migration_data.js?v=ec5afcc8"></script>
-<script src="history_data.js?v=899eacc9"></script>
-<script src="surnames_data.js?v=cb9ea005"></script>
+<script src="history_data.js?v=1fac2db0"></script>
+<script src="surnames_data.js?v=054f1943"></script>
 <script src="videos_data.js?v=2f6d4e3e"></script>
-<script src="places_data.js?v=c0436651"></script>
-<script src="findings_data.js?v=a4aa1792"></script>
-<script src="source_links.js?v=b38394d5"></script>
+<script src="places_data.js?v=b1a972a4"></script>
+<script src="findings_data.js?v=a0af1cc0"></script>
+<script src="source_links.js?v=8e0f2cf7"></script>
 <script src="i18n.js?v=a1bd69ac"></script>
 <script src="ask_ai.js?v=b4cbc634"></script>
 <script>
@@ -2485,8 +2485,7 @@ function renderPersonsTable(body, countNote) {
         p.id, p.name, p.surname, p.given, p.patronymic,
         ...(p.altNames || []), p.birth, p.birthPlace, p.death, p.deathPlace,
         ...(p.parentFams || []), ...(p.fams || []),
-        ...(p.notes || []), p.confidenceReason || "",
-        BRANCH_LABELS[pBranch] || ""
+        ...(p.notes || []), p.confidenceReason || ""
       ].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
     }
@@ -2662,7 +2661,7 @@ function renderFamiliesTable(body, countNote, highlightFamId = "") {
         .map(id => TREE_PERSONS[id])
         .filter(Boolean)
         .map(p => `${p.id} ${p.name} ${(p.altNames || []).join(" ")} ${p.birth} ${p.birthPlace} ${p.death} ${p.deathPlace}`);
-      const hay = [fam.id, ...members, ...(fam.notes || []), BRANCH_LABELS[fBranch] || ""].join(" ").toLowerCase();
+      const hay = [fam.id, ...members, ...(fam.notes || [])].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -3583,7 +3582,7 @@ function openDocDetails(pid, i) {
 }
 
 const BRANCH_LABELS = {
-  bloshchitsyn: "Блощицын / Глинка / Яшин",
+  bloshchitsyn: "Блощицын / Глинка / Кривосилов / Яшин",
   grechushnikov: "Гречушников",
   bespalov: "Беспалов / Денягин",
   sopilkin: "Сопилкин / Мешков / Фролов",
