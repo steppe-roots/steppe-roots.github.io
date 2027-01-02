@@ -98,10 +98,10 @@
     let root = pick && byId(pick + "-body");
     let item = !!pick;
     if (!root) {
-      const inner = { tree: "insp-body", stories: "story-content", history: "hist-content", migrations: "mig-detail" }[name];
+      const inner = { tree: "insp-body", stories: "story-content", history: "hist-content", surnames: "surname-content", migrations: "mig-detail" }[name];
       root = inner && byId(inner);
       // the history tab with no article chosen is a list of all of them
-      item = !!root && !!pageText(root).split(MARK).join("") && !(name === "history" && !byId("hist-select").value);
+      item = !!root && !!pageText(root).split(MARK).join("") && !(name === "history" && !byId("hist-select").value) && !(name === "surnames" && !byId("surname-select").value);
       if (!item) root = byId("tab-" + name);
     }
     const head = item && root.querySelector("#insp-name, h2, h3"); // a list is named by its tab
